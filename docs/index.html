@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Opere FCIM</title>
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Opere">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1d2433;--mut:#6b7385;--pri:#1f3a5f;--acc:#b8862b;--line:#e3ddd0;--ok:#2f7d4f;--err:#b3382c}
+@media(prefers-color-scheme:dark){:root{--bg:#13171f;--card:#1c222d;--ink:#eceff5;--mut:#98a1b5;--pri:#8fb2e3;--acc:#e0b45c;--line:#2c3443}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif;padding:0 0 env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1}header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:14px}
+main{padding:12px;max-width:640px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.card h3{margin:0 0 2px;font-size:16px}.mut{color:var(--mut);font-size:13px}
+.tag{display:inline-block;background:var(--pri);color:#fff;border-radius:99px;padding:1px 9px;font-size:11px;margin:2px 3px 0 0}
+.tabs{display:flex;gap:6px;margin:0 0 10px}.tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px}.tabs .on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.btn{display:inline-block;background:var(--pri);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:15px;text-decoration:none;margin:4px 6px 0 0}
+.btn.s{background:transparent;color:var(--pri);border:1px solid var(--pri)}.btn.d{background:var(--err)}
+input,textarea,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;margin:4px 0 10px}
+label{font-size:13px;color:var(--mut)}.chips label{display:inline-flex;align-items:center;gap:5px;margin:0 8px 6px 0;color:var(--ink);font-size:14px}.chips input{width:auto;margin:0}
+.date{float:right;background:var(--acc);color:#fff;border-radius:10px;padding:4px 9px;font-size:13px;text-align:center;margin-left:8px}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:18px 0 24px}
+.msg{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));background:#222;color:#fff;border-radius:12px;padding:12px;z-index:9;display:none}
+.big{display:block;width:100%;text-align:left;background:linear-gradient(135deg,var(--pri),#2c5282);color:#fff;border:0;border-radius:14px;padding:14px;margin:0 0 10px;font-size:17px}
+.big small{display:block;opacity:.8;font-size:13px;margin-top:2px}
+.chip{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;margin:0 6px 6px 0;font-size:14px}.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+h2.sec{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:14px 2px 6px}
+details.card summary{cursor:pointer;font-weight:600}details.card p{white-space:pre-wrap;margin:8px 0 0}
+#lib{position:fixed;inset:0;z-index:20;background:#111;display:none;flex-direction:column}
+#lib .bar{display:flex;gap:6px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--pri);color:#fff}
+#lib .bar button,#lib .bar input{margin:0;border-radius:10px;border:0;padding:8px 10px;font-size:14px}#lib .bar button{background:rgba(255,255,255,.2);color:#fff}#lib .bar input{width:70px;background:#fff;color:#111}
+#lsc{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+#lsc .pg{min-width:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;background:#222}
+#lsc img{max-width:100%;max-height:100%;object-fit:contain;background:#fff}
+#ls{position:absolute;left:0;right:0;top:56px;bottom:0;background:var(--bg);color:var(--ink);overflow:auto;padding:12px;display:none}
+.empty{text-align:center;color:var(--mut);padding:24px 0}
+</style></head><body>
+<header><button id="bk" style="display:none">‹</button><h1 id="ttl">Opere FCIM</h1><button id="acc">Accedi</button></header>
+<main id="m"></main>
+<footer>CxAdGeM_Fp · Mk 3</footer>
+<div class="msg" id="msg"></div>
+<div id="lib"><div class="bar"><button onclick="history.back()">✕</button><span id="lpn" style="min-width:64px;font-size:14px">1 / 160</span><input id="lg" type="number" inputmode="numeric" placeholder="Pag." onchange="lib_go(this.value)"><input id="lq" type="search" placeholder="Cerca" style="flex:1;width:auto" oninput="libSearch(this.value)"></div><div id="lsc"></div><div id="ls"></div></div>
+<script>
+// ===== CONFIGURAZIONE =====
+const API_URL = ""; // URL dell'app web Apps Script (…/exec). Vuoto = modalità prova (dati solo su questo telefono; PIN creatore 0000, responsabili 1111…)
+const APP_URL = "https://paleletribu.github.io/opere/"; // indirizzo pubblico dell'app (per i link da mandare)
+const APK_URL = "https://github.com/paleletribu/opere/releases/latest/download/Opere.apk"; // app Android
+const NPAG = 160;   // pagine del libretto (cartella libretto/)
+const DEF_OPERE=[["birgi","Opera Birgi","https://www.operabirgi.it"],["montignoso","Opera Montignoso","https://www.operamontignoso.it"],["villatroili","Opera Villa Troili","https://www.operavillatroili.it"],["ostuni","Opera Ostuni","https://www.operaostuni.it"],["forli","Opera Forlì","https://www.operaforli.it"],["fatima","Opera Fatima","https://www.operafatima.pt"],["aracaju","Opera Aracaju","https://www.operaaracaju.com.br"]];
+const KINDS={avvisi:"Avviso",eventi:"Evento",preghiere:"Preghiera"};
+// ===== STATO =====
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https?:\/\//i.test(u)?u:"";
+let S={opere:[],avvisi:[],eventi:[],preghiere:[],user:null,pin:"",view:"home",cur:null,tab:"avvisi",past:false};
+const LS={g(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const params=new URLSearchParams(location.search||"");
+if(params.get("opera"))LS.s("myop",params.get("opera"));
+S.cur=LS.g("myop");
+function toast(t){const m=$("#msg");m.textContent=t;m.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>m.style.display="none",2600)}
+// ===== DATI =====
+function demoLoad(){let d=LS.g("demo");if(!d){d={opere:DEF_OPERE.map((o,i)=>({id:o[0],nome:o[1],sito:o[2],mail:"",pin:String(1111+i)})),avvisi:[],eventi:[],preghiere:[]};LS.s("demo",d)}d.preghiere=d.preghiere||[];return d}
+function setData(d){S.opere=d.opere||[];S.avvisi=d.avvisi||[];S.eventi=d.eventi||[];S.preghiere=d.preghiere||[]}
+async function load(){
+  if(!API_URL){setData(demoLoad());return}
+  const c=LS.g("cache");if(c)setData(c);
+  try{const r=await fetch(API_URL);const d=await r.json();setData(d);LS.s("cache",d)}catch(e){toast(c?"Offline: dati salvati":"Impossibile caricare i dati")}
+}
+async function call(body){
+  if(!API_URL)return demoCall(body);
+  const r=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)});return r.json()}
+function demoCall(b){const d=demoLoad();let who=null;
+  if(b.pin==="0000")who={ruolo:"creatore",opera:"*"};else{const o=d.opere.find(o=>o.pin===b.pin);if(o)who={ruolo:"responsabile",opera:o.id}}
+  if(!who)return{ok:0,err:"PIN errato"};
+  if(b.action==="login")return{ok:1,ruolo:who.ruolo,opera:who.opera};
+  const okp=op=>who.ruolo==="creatore"||String(op).split(",").every(q=>q===who.opera);
+  if(b.action==="saveOpera"){if(who.ruolo!=="creatore")return{ok:0,err:"Non autorizzato"};const i=d.opere.findIndex(o=>o.id===b.opera.id);const n=Object.assign({},d.opere[i]||{},b.opera,{pin:b.opera.pin||(d.opere[i]||{}).pin});if(i<0)d.opere.push(n);else d.opere[i]=n;LS.s("demo",d);return{ok:1}}
+  const L=d[b.kind];if(!L)return{ok:0,err:"Tipo sconosciuto"};
+  if(b.action==="save"){const it=b.item;if(!okp(it.opere))return{ok:0,err:"Puoi pubblicare solo per la tua opera"};
+    const i=L.findIndex(x=>x.id===it.id);it.creato=new Date().toISOString();if(i>=0){if(!okp(L[i].opere))return{ok:0,err:"Non autorizzato"};L[i]=it}else{it.id=Math.random().toString(36).slice(2,10);L.push(it)}LS.s("demo",d);return{ok:1}}
+  if(b.action==="del"){const i=L.findIndex(x=>x.id===b.id);if(i<0)return{ok:0,err:"Non trovato"};if(!okp(L[i].opere))return{ok:0,err:"Non autorizzato"};L.splice(i,1);LS.s("demo",d);return{ok:1}}
+  return{ok:0,err:"Azione sconosciuta"}}
+// ===== UTILITA =====
+const opById=id=>S.opere.find(o=>o.id===id);
+const opList=s=>s==="*"||!s?S.opere.map(o=>o.id):String(s).split(",");
+const forOp=(it,id)=>id==="*"||opList(it.opere).includes(id);
+const isGen=it=>it.opere==="*";
+const isCr=()=>S.user&&S.user.ruolo==="creatore";
+const isResp=id=>S.user&&(isCr()||S.user.opera===id);
+function tags(it,full){if(isGen(it))return'<span class="tag" style="background:var(--acc)">Generale</span>';if(!full)return"";return opList(it.opere).map(i=>'<span class="tag">'+esc((opById(i)||{}).nome||i)+'</span>').join("")}
+const fdate=d=>{if(!d)return"";const x=new Date(d+"T00:00");return isNaN(x)?esc(d):x.toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"})};
+const today=()=>new Date().toISOString().slice(0,10);
+const canEdit=it=>S.user&&(isCr()||opList(it.opere).every(q=>q===S.user.opera)&&!isGen(it));
+const sortAv=a=>a.slice().sort((x,y)=>(y.creato||"").localeCompare(x.creato||""));
+const sortEv=a=>a.slice().sort((x,y)=>(x.data+(x.ora||"")).localeCompare(y.data+(y.ora||"")));
+// ===== VISTE =====
+function go(v,extra){Object.assign(S,{view:v},extra||{});if(v!=="home"&&history.state&&history.state.v==="home")history.pushState({v:"sub"},"");render()}
+function render(){
+  const m=$("#m"),h=S.view==="home";$("#bk").style.display=h?"none":"block";
+  $("#acc").textContent=S.user?(isCr()?"Creatore":"Responsabile"):"Accedi";
+  if(!S.cur&&!isCr()&&S.view==="home")S.view="choose";
+  ({home:home,choose:chooseV,form:formV,login:loginV,manage:manageV})[S.view](m)}
+function chooseV(m){$("#ttl").textContent="Scegli la tua opera";
+  m.innerHTML='<div class="card mut">Scegli la tua opera: vedrai i suoi avvisi, gli avvisi generali e le sue preghiere.</div>'+S.opere.map(o=>'<button class="big" onclick="pick(\''+esc(o.id)+'\')">'+esc(o.nome)+'</button>').join("")}
+function pick(id){S.cur=id;LS.s("myop",id);S.view="home";render()}
+function openLib(){S.view="home";libOpen()}
+function items(list,kind,full){if(!list.length)return'<div class="empty">Niente da mostrare</div>';
+  return list.map(i=>{const ed=canEdit(i)?'<div><button class="btn s" onclick="editItem(\''+kind+'\',\''+esc(i.id)+'\')">Modifica</button><button class="btn d" onclick="delItem(\''+kind+'\',\''+esc(i.id)+'\')">Elimina</button></div>':'';
+   if(kind==="preghiere")return'<details class="card"><summary>'+esc(i.titolo)+' '+tags(i,full)+'</summary><p>'+esc(i.testo)+'</p>'+ed+'</details>';
+   return'<div class="card">'+(kind==="eventi"?'<span class="date">'+fdate(i.data)+(i.ora?'<br>'+esc(i.ora):'')+'</span>':'')+'<h3>'+esc(i.titolo)+'</h3>'+tags(i,full)+
+  (kind==="eventi"&&i.luogo?'<div class="mut">📍 '+esc(i.luogo)+'</div>':'')+(i.testo?'<p style="white-space:pre-wrap;margin:8px 0 0">'+esc(i.testo)+'</p>':'')+ed+'<div style="clear:both"></div></div>'}).join("")}
+function mine(){return LS.g("mie")||[]}
+function home(m){const all=S.cur==="*",o=opById(S.cur);$("#ttl").textContent=all?"Tutte le opere":(o?o.nome:"Opere FCIM");
+  let h='<button class="big" onclick="libOpen()">📖 Libretto di preghiera<small>Francesco e Giacinta, pregate con me</small></button>';
+  if(isCr())h+='<div>'+S.opere.map(x=>'<span class="chip '+(S.cur===x.id?"on":"")+'" onclick="S.cur=\''+esc(x.id)+'\';LS.s(\'myop\',S.cur);render()">'+esc(x.nome.replace("Opera ",""))+'</span>').join("")+'<span class="chip '+(all?"on":"")+'" onclick="S.cur=\'*\';render()">Tutte</span></div>';
+  if(o)h+='<div class="card">'+(safeUrl(o.sito)?'<a class="btn s" href="'+esc(o.sito)+'" target="_blank" rel="noopener">Sito</a>':'')+(o.mail?'<a class="btn s" href="mailto:'+esc(o.mail)+'">Scrivi</a> <span class="mut">'+esc(o.mail)+'</span>':'<span class="mut">Mail non impostata</span>')+'</div>';
+  h+='<div class="tabs">'+Object.keys(KINDS).map(k=>'<button class="'+(S.tab===k?"on":"")+'" onclick="S.tab=\''+k+'\';render()">'+({avvisi:"Avvisi",eventi:"Eventi",preghiere:"Preghiere"})[k]+'</button>').join("")+'</div>';
+  if(isResp(S.cur)||(isCr()&&all))h+='<div style="margin-bottom:8px"><button class="btn" onclick="newItem()">+ Pubblica</button>'+(isCr()?'<button class="btn s" onclick="go(\'manage\')">Opere e link</button>':'')+'</div>';
+  const k=S.tab,L=S[k].filter(i=>forOp(i,S.cur));
+  if(all){h+=items(k==="eventi"?sortEv(L):sortAv(L),k,true)}
+  else if(k==="avvisi"){const g=sortAv(L.filter(isGen)),p=sortAv(L.filter(i=>!isGen(i)));h+='<h2 class="sec">Avvisi generali</h2>'+items(g,k)+'<h2 class="sec">Avvisi di '+esc(o?o.nome.replace("Opera ","")+"":"")+'</h2>'+items(p,k)}
+  else if(k==="eventi"){let l=sortEv(L);if(!S.past)l=l.filter(i=>i.data>=today());h+=items(l,k)+'<div style="text-align:center"><button class="btn s" onclick="S.past=!S.past;render()">'+(S.past?"Solo prossimi":"Mostra anche passati")+'</button></div>'}
+  else{h+='<h2 class="sec">Preghiere dell\'opera</h2>'+items(sortAv(L),k)+'<h2 class="sec">Le mie preghiere (solo su questo telefono)</h2>'+mineH()}
+  m.innerHTML=h}
+function mineH(){const l=mine();return(l.length?l.map((p,i)=>'<details class="card"><summary>'+esc(p.titolo)+'</summary><p>'+esc(p.testo)+'</p><button class="btn d" onclick="delMine('+i+')">Elimina</button></details>').join(""):'<div class="empty">Nessuna</div>')+'<div style="text-align:center"><button class="btn s" onclick="ED={kind:\'mia\',item:{titolo:\'\',testo:\'\'}};go(\'form\')">+ Aggiungi una mia preghiera</button></div>'}
+function delMine(i){if(!confirm("Eliminare?"))return;const l=mine();l.splice(i,1);LS.s("mie",l);render()}
+let ED=null;
+function newItem(){const k=S.tab;ED={kind:k,item:{opere:S.cur&&S.cur!=="*"?S.cur:(S.user&&!isCr()?S.user.opera:"*"),titolo:"",testo:"",data:today(),ora:"",luogo:""}};go("form")}
+function editItem(k,id){const it=S[k].find(x=>x.id===id);ED={kind:k,item:Object.assign({},it)};go("form")}
+async function delItem(k,id){if(!confirm("Eliminare?"))return;const r=await call({action:"del",kind:k,id,pin:S.pin});if(r.ok){await load();toast("Eliminato");render()}else toast(r.err)}
+function formV(m){const e=ED,it=e.item;
+  if(e.kind==="mia"){$("#ttl").textContent="Una mia preghiera";m.innerHTML='<div class="card"><label>Titolo</label><input id="ft"><label>Testo</label><textarea id="fx" rows="8"></textarea><button class="btn" onclick="saveMine()">Salva</button></div>';return}
+  $("#ttl").textContent="Pubblica";const all=it.opere==="*",sel=opList(it.opere);
+  let ch='';if(isCr()){ch='<label>Per quali opere</label><div class="chips"><label><input type="checkbox" id="fall" '+(all?"checked":"")+' onchange="document.querySelectorAll(\'.fo\').forEach(c=>c.checked=this.checked)"><b>Tutte (generale)</b></label>'+S.opere.map(o=>'<label><input class="fo" type="checkbox" value="'+esc(o.id)+'" '+(all||sel.includes(o.id)?"checked":"")+'>'+esc(o.nome.replace("Opera ",""))+'</label>').join("")+'</div>'}
+  else ch='<div class="mut">Per: '+esc((opById(S.user.opera)||{}).nome)+'</div>';
+  m.innerHTML='<div class="card"><div class="tabs">'+Object.keys(KINDS).map(k=>'<button class="'+(e.kind===k?"on":"")+'" '+(it.id?"disabled":"")+' onclick="ED.kind=\''+k+'\';formV($(\'#m\'))">'+KINDS[k]+'</button>').join("")+'</div>'+ch+
+  '<label>Titolo</label><input id="ft" value="'+esc(it.titolo)+'">'+(e.kind==="eventi"?'<label>Data</label><input id="fd" type="date" value="'+esc(it.data)+'"><label>Ora</label><input id="fh" type="time" value="'+esc(it.ora)+'"><label>Luogo</label><input id="fl" value="'+esc(it.luogo)+'">':'')+
+  '<label>Testo</label><textarea id="fx" rows="'+(e.kind==="preghiere"?9:5)+'">'+esc(it.testo)+'</textarea><button class="btn" onclick="saveItem()">Pubblica</button></div>'}
+function saveMine(){const t=$("#ft").value.trim(),x=$("#fx").value;if(!t)return toast("Serve un titolo");const l=mine();l.push({titolo:t,testo:x});LS.s("mie",l);S.tab="preghiere";history.back()}
+async function saveItem(){const e=ED,it=e.item;it.titolo=$("#ft").value.trim();it.testo=$("#fx").value;if(!it.titolo)return toast("Serve un titolo");
+  if(isCr()){const c=[...document.querySelectorAll(".fo:checked")].map(x=>x.value);if(!c.length)return toast("Scegli almeno un'opera");it.opere=c.length===S.opere.length?"*":c.join(",")}else it.opere=S.user.opera;
+  if(e.kind==="eventi"){it.data=$("#fd").value;it.ora=$("#fh").value;it.luogo=$("#fl").value;if(!it.data)return toast("Serve la data")}
+  const r=await call({action:"save",kind:e.kind,item:it,pin:S.pin});if(r.ok){await load();toast("Pubblicato");S.tab=e.kind;history.back()}else toast(r.err)}
+function loginV(m){$("#ttl").textContent="Accesso";
+  if(S.user){m.innerHTML='<div class="card">Sei dentro come <b>'+(isCr()?"Creatore (tutte le opere)":"Responsabile di "+esc((opById(S.user.opera)||{}).nome))+'</b>.<br><button class="btn d" onclick="logout()">Esci</button></div>';return}
+  m.innerHTML='<div class="card"><label>PIN (creatore o responsabile dell\'opera)</label><input id="lp" type="password" inputmode="numeric" autocomplete="off"><button class="btn" onclick="doLogin()">Entra</button><div class="mut">Senza PIN usi l\'app come fruitore: vedi avvisi, eventi e preghiere e puoi aggiungere le tue preghiere.</div></div>'+
+  '<div class="card"><b>Opera in uso: '+esc((opById(S.cur)||{}).nome||"nessuna")+'</b><br><button class="btn s" onclick="S.cur=null;LS.s(\'myop\',null);S.view=\'home\';history.back();setTimeout(render,50)">Cambia opera</button></div>'}
+async function doLogin(){const p=$("#lp").value.trim();const r=await call({action:"login",pin:p});if(r.ok){S.user={ruolo:r.ruolo,opera:r.opera};S.pin=p;LS.s("auth",{user:S.user,pin:p});if(r.ruolo==="responsabile"){S.cur=r.opera;LS.s("myop",r.opera)}toast("Accesso eseguito");history.back()}else toast(r.err)}
+function logout(){S.user=null;S.pin="";LS.s("auth",null);history.back()}
+const base=()=>(APP_URL||location.href.split("?")[0].split("#")[0]);
+function msgFor(o){return"Ciao! Questa è l'app di "+(o?o.nome:"tutte le opere della Famiglia del Cuore Immacolato di Maria")+": avvisi, eventi e libretto di preghiera. Aprila da qui"+(o?"":" e scegli la tua opera")+":\n"+base()+(o?"?opera="+o.id:"")+"\n\niPhone: apri il link in Safari, tocca Condividi e poi \"Aggiungi alla schermata Home\".\nAndroid: installa l'app da qui: "+APK_URL}
+function manageV(m){$("#ttl").textContent="Opere e link";
+  m.innerHTML='<div class="card"><b>Link generale</b><div class="mut">Chi lo apre sceglie la sua opera al primo avvio.</div><button class="btn" onclick="cpTxt(msgFor(null))">Copia messaggio</button><a class="btn s" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(msgFor(null)).replace(/'/g,"%27")+'">WhatsApp</a></div>'+
+  S.opere.map(o=>'<div class="card" data-id="'+esc(o.id)+'"><h3>'+esc(o.nome)+'</h3><label>Sito</label><input class="s" value="'+esc(o.sito)+'"><label>Mail dell\'opera</label><input class="e" type="email" value="'+esc(o.mail)+'"><label>PIN del responsabile (vuoto = invariato)</label><input class="p" inputmode="numeric"><button class="btn" onclick="saveOp(this)">Salva</button><div><button class="btn s" onclick="cpTxt(msgFor(opById(\''+esc(o.id)+'\')))">Copia link</button><a class="btn s" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(msgFor(o)).replace(/'/g,"%27")+'">WhatsApp</a></div></div>').join("")}
+async function saveOp(b){const c=b.closest(".card"),o=opById(c.dataset.id);const r=await call({action:"saveOpera",pin:S.pin,opera:{id:o.id,nome:o.nome,sito:c.querySelector(".s").value.trim(),mail:c.querySelector(".e").value.trim(),pin:c.querySelector(".p").value.trim()}});if(r.ok){await load();toast("Salvato")}else toast(r.err)}
+function cpTxt(t){try{navigator.clipboard.writeText(t).then(()=>toast("Copiato"),()=>toast("Copia non riuscita"))}catch(e){toast("Copia non riuscita")}}
+// ===== LIBRETTO =====
+let LP=1,LT=null,built=false;
+function libOpen(){const L=$("#lib");L.style.display="flex";
+  if(!built){built=true;const sc=$("#lsc");let h="";for(let i=1;i<=NPAG;i++)h+='<div class="pg"><img loading="lazy" alt="Pagina '+i+'" src="libretto/p'+String(i).padStart(3,"0")+'.webp"></div>';sc.innerHTML=h;
+    let t;sc.addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(()=>{LP=Math.round(sc.scrollLeft/sc.clientWidth)+1;$("#lpn").textContent=LP+" / "+NPAG;LS.s("lp",LP)},120)})}
+  history.pushState({v:"lib"},"");lib_go(LS.g("lp")||1)}
+function lib_go(n){n=Math.max(1,Math.min(NPAG,n|0));const sc=$("#lsc");sc.scrollTo({left:(n-1)*sc.clientWidth});LP=n;$("#lpn").textContent=n+" / "+NPAG;$("#ls").style.display="none"}
+function libClose(){$("#lib").style.display="none"}
+async function libSearch(q){const box=$("#ls");q=q.trim().toLowerCase();if(q.length<3){box.style.display="none";return}
+  if(!LT){try{LT=await (await fetch("libretto/testo.json")).json()}catch(e){box.style.display="block";box.textContent="Ricerca non disponibile";return}}
+  const r=[];LT.forEach((t,i)=>{const k=t.toLowerCase().indexOf(q);if(k>=0)r.push([i+1,t.slice(Math.max(0,k-40),k+80)])});
+  box.style.display="block";box.innerHTML=r.length?r.slice(0,60).map(x=>'<div class="card" onclick="lib_go('+x[0]+')"><b>p. '+x[0]+'</b> <span class="mut">…'+esc(x[1])+'…</span></div>').join(""):'<div class="empty">Nessun risultato</div>'}
+// ===== SWIPE TRA SCHEDE =====
+(function(){let x0=0,y0=0,t0=0;const m=$("#m"),K=["avvisi","eventi","preghiere"];
+ m.addEventListener("touchstart",e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
+ m.addEventListener("touchend",e=>{if(S.view!=="home")return;if(e.target.closest&&e.target.closest("input,textarea"))return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+  if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6||Date.now()-t0>700)return;
+  const i=K.indexOf(S.tab),n=dx<0?i+1:i-1;if(n<0||n>=K.length)return;S.tab=K[n];render();window.scrollTo(0,0)},{passive:true})})();
+// ===== AVVIO =====
+$("#acc").onclick=()=>go("login");
+$("#bk").onclick=()=>history.back();
+history.replaceState({v:"base"},"");history.pushState({v:"home"},"");
+addEventListener("popstate",e=>{const st=e.state&&e.state.v;
+  if($("#lib").style.display==="flex"){libClose();S.view="home";if(st==="base"){history.pushState({v:"home"},"")}render();return}
+  if(st==="base"){if(S.view==="home"){history.back();setTimeout(()=>{try{window.OpereNative&&window.OpereNative.esci()}catch(e){}},200);return}S.view="home";history.pushState({v:"home"},"")}else S.view="home";render()});
+const au=LS.g("auth");if(au){S.user=au.user;S.pin=au.pin;if(au.user.ruolo==="responsabile"){S.cur=au.user.opera}}
+render();load().then(render);
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>

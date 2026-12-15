@@ -1,0 +1,32 @@
+name: APK
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '*.kts', 'gradle.properties', '.github/workflows/apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: Chiave di firma
+        env:
+          CHIAVE: ${{ secrets.CHIAVE_FIRMA }}
+        run: |
+          test -n "$CHIAVE" || { echo "Manca il segreto CHIAVE_FIRMA (vedi README)"; exit 1; }
+          echo "$CHIAVE" | base64 -d > chiave.jks
+      - run: gradle assembleRelease --no-daemon
+      - name: Numero Mk
+        run: echo "MK=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts)" >> "$GITHUB_ENV"
+      - run: cp app/build/outputs/apk/release/app-release.apk Opere.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mk-${{ env.MK }}
+          name: Opere Mk ${{ env.MK }}
+          files: Opere.apk
