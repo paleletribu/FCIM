@@ -43,7 +43,7 @@ details.card summary{cursor:pointer;font-weight:600}details.card p{white-space:p
 </style></head><body>
 <header><button id="bk" style="display:none">‹</button><h1 id="ttl">Opere FCIM</h1><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 3</footer>
+<footer>CxAdGeM_Fp · Mk 4</footer>
 <div class="msg" id="msg"></div>
 <div id="lib"><div class="bar"><button onclick="history.back()">✕</button><span id="lpn" style="min-width:64px;font-size:14px">1 / 160</span><input id="lg" type="number" inputmode="numeric" placeholder="Pag." onchange="lib_go(this.value)"><input id="lq" type="search" placeholder="Cerca" style="flex:1;width:auto" oninput="libSearch(this.value)"></div><div id="lsc"></div><div id="ls"></div></div>
 <script>
@@ -102,7 +102,7 @@ const sortEv=a=>a.slice().sort((x,y)=>(x.data+(x.ora||"")).localeCompare(y.data+
 // ===== VISTE =====
 function go(v,extra){Object.assign(S,{view:v},extra||{});if(v!=="home"&&history.state&&history.state.v==="home")history.pushState({v:"sub"},"");render()}
 function render(){
-  const m=$("#m"),h=S.view==="home";$("#bk").style.display=h?"none":"block";
+  const m=$("#m"),h=S.view==="home"||S.view==="choose"||(!S.cur&&!isCr()&&S.view==="home");$("#bk").style.display=h?"none":"block";
   $("#acc").textContent=S.user?(isCr()?"Creatore":"Responsabile"):"Accedi";
   if(!S.cur&&!isCr()&&S.view==="home")S.view="choose";
   ({home:home,choose:chooseV,form:formV,login:loginV,manage:manageV})[S.view](m)}
