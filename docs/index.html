@@ -32,39 +32,13 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:18px 0 24px}
 .chip{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;margin:0 6px 6px 0;font-size:14px}.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 h2.sec{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:14px 2px 6px}
 details.card summary{cursor:pointer;font-weight:600}details.card p{white-space:pre-wrap;margin:8px 0 0}
-#lib{--lbg:#000;--lcard:#1c1c1c;--lsub:#9b9b9b;--lac:#f5a30b;--lacbg:#4a4435;--ltx:#fff;position:fixed;inset:0;z-index:20;background:var(--lbg);color:var(--ltx);display:none;flex-direction:column;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-#lib.light{--lbg:#f4f1ea;--lcard:#fff;--lsub:#6b6b6b;--lac:#d98a00;--lacbg:#f7e3b5;--ltx:#1a1a1a}
-#lib .hd{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 6px;flex:none}
-#lib .circ{width:42px;height:42px;border-radius:50%;background:var(--lcard);color:var(--ltx);border:0;margin:0;padding:0;font-size:17px;flex:none;display:flex;align-items:center;justify-content:center}
-#lib .circ.on{background:var(--lacbg);outline:1.5px solid var(--lac)}
-#lib .ht{flex:1;min-width:0;font-size:15px;color:var(--lsub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
-#lq{display:none;margin:0 12px 6px;border:0;border-radius:18px;padding:13px 16px;background:var(--lcard);color:var(--ltx);font:inherit;font-size:16px;outline:none}
-#lwrap{flex:1;min-height:0;overflow:hidden;position:relative;touch-action:pan-y;margin:0 10px}
-#lbody{font-family:Georgia,"Times New Roman",serif;line-height:1.55;padding:4px 8px}
-#lbody.pag{height:100%;column-fill:auto;will-change:transform;padding:0;transition:transform .18s ease}
-#lbody.pag>*{padding-left:10px;padding-right:10px}
-#lwrap.scr{overflow-y:auto;-webkit-overflow-scrolling:touch}
-#lbody h2.lt{font-size:1.45em;line-height:1.2;margin:.1em 0 .1em;color:var(--ltx)}
-#lbody h3.lh{font-size:.95em;text-transform:uppercase;letter-spacing:.05em;color:var(--lac);margin:1.1em 0 .35em;break-after:avoid}
-#lbody p{margin:0 0 .75em;white-space:pre-line;text-align:left}
-#lbody .pn{font-family:system-ui,sans-serif;font-size:.62em;color:var(--lsub);margin:0 0 .8em;text-transform:uppercase;letter-spacing:.05em}
-#lbody .hl{background:var(--lacbg);border-radius:6px}
-#lbar{flex:none;margin:6px 12px calc(12px + env(safe-area-inset-bottom));background:#262626;border-radius:34px;display:flex;align-items:center;gap:6px;padding:8px 10px;box-shadow:0 4px 24px rgba(0,0,0,.4)}
-#lib.light #lbar{background:#fff}
-#lbar .circ{background:var(--lcard)}#lib.light #lbar .circ{background:#ece8de}
-#lbar .circ.go{background:var(--lac);color:#000}
-#lbar .t{flex:1;min-width:0;text-align:center;font-size:13.5px;color:var(--lsub);line-height:1.25}
-#ls{position:absolute;left:0;right:0;top:calc(62px + env(safe-area-inset-top));bottom:0;background:var(--lbg);overflow:auto;padding:8px 14px 30px;display:none;z-index:3}
-#ls .lr{display:block;width:100%;text-align:left;background:var(--lcard);color:var(--ltx);border:0;border-radius:20px;padding:15px 16px;margin:0 0 10px;font:inherit;font-size:16px}
-#ls .lr small{display:block;color:var(--lsub);font-size:13px;margin-top:2px}
-#ls .empty{color:var(--lsub)}
+.empty{color:var(--lsub)}
 .empty{text-align:center;color:var(--mut);padding:24px 0}
 </style></head><body>
 <header><button id="bk" style="display:none">‹</button><h1 id="ttl">Opere FCIM</h1><button id="upd" title="Aggiorna">↻ Aggiorna</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 11</footer>
+<footer>CxAdGeM_Fp · Mk 12</footer>
 <div class="msg" id="msg"></div>
-<div id="lib"><div class="hd"><button class="circ" onclick="history.back()" aria-label="Chiudi">✕</button><div class="ht" id="lht"></div><button class="circ" id="lbs" onclick="libSrch()" aria-label="Cerca">🔍</button><button class="circ" onclick="libIdx()" aria-label="Indice">☰</button><button class="circ" onclick="libOpt()" aria-label="Opzioni">Aa</button></div><input id="lq" type="search" placeholder="Cerca nel libretto" oninput="libSearch(this.value)"><div id="lwrap"><div id="lbody"></div></div><div id="lbar"><button class="circ" onclick="libStep(-1)">‹</button><div class="t" id="lbt"></div><button class="circ go" onclick="libStep(1)">›</button></div><div id="ls"></div></div>
 <script>
 // ===== CONFIGURAZIONE =====
 const API_URL = ""; // URL dell'app web Apps Script (…/exec). Vuoto = modalità prova (dati solo su questo telefono; PIN creatore 0000, responsabili 1111…)
@@ -184,48 +158,8 @@ function manageV(m){$("#ttl").textContent="Opere e link";
   S.opere.map(o=>'<div class="card" data-id="'+esc(o.id)+'"><h3>'+esc(o.nome)+'</h3><label>Sito</label><input class="s" value="'+esc(o.sito)+'"><label>Mail dell\'opera</label><input class="e" type="email" value="'+esc(o.mail)+'"><label>PIN del responsabile (vuoto = invariato)</label><input class="p" inputmode="numeric"><button class="btn" onclick="saveOp(this)">Salva</button><div><button class="btn s" onclick="cpTxt(msgFor(opById(\''+esc(o.id)+'\')))">Copia link</button><a class="btn s" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(msgFor(o)).replace(/'/g,"%27")+'">WhatsApp</a></div></div>').join("")}
 async function saveOp(b){const c=b.closest(".card"),o=opById(c.dataset.id);const r=await call({action:"saveOpera",pin:S.pin,opera:{id:o.id,nome:o.nome,sito:c.querySelector(".s").value.trim(),mail:c.querySelector(".e").value.trim(),pin:c.querySelector(".p").value.trim()}});if(r.ok){await load();toast("Salvato")}else toast(r.err)}
 function cpTxt(t){try{navigator.clipboard.writeText(t).then(()=>toast("Copiato"),()=>toast("Copia non riuscita"))}catch(e){toast("Copia non riuscita")}}
-// ===== LIBRETTO (testo, stile Preghi) =====
-let LB=null,LSEC=[],LI=0,LPG=0,LNP=1;
-const lbMark=t=>esc(t).replace(//g,"<b>").replace(//g,"</b>").replace(//g,"<i>").replace(//g,"</i>");
-const lmode=()=>LS.g("lmode")||"pag";
-async function libLoad(){if(LB)return true;try{LB=await (await fetch("libretto/libretto.json")).json()}catch(e){toast("Libretto non disponibile");return false}
-  const nav=[{t:"Inizio",i:0,p:1}];LB.nav.forEach(n=>{const l=nav[nav.length-1];if(n.i===l.i){l.t=l.t==="Inizio"?n.t:l.t+" / "+n.t}else nav.push(n)});
-  LSEC=nav.map((n,k)=>({t:n.t,p:n.p,a:n.i,b:k+1<nav.length?nav[k+1].i:LB.blocks.length}));return true}
-async function libOpen(){if(!await libLoad())return;const L=$("#lib");L.style.display="flex";L.classList.toggle("light",LS.g("llight")===1);$("#lq").style.display="none";$("#lq").value="";$("#ls").style.display="none";
-  history.pushState({v:"lib"},"");libSec(LS.g("lsec")||0)}
-function libSize(){$("#lbody").style.fontSize=(LS.g("lf")||19)+"px"}
-function libSec(k,bi,last){k=Math.max(0,Math.min(LSEC.length-1,k|0));LI=k;LS.s("lsec",k);const S_=LSEC[k];libSize();
-  let h='<h2 class="lt">'+esc(S_.t)+'</h2><div class="pn">pag. '+S_.p+' del libretto</div>';
-  for(let i=S_.a;i<S_.b;i++){const x=LB.blocks[i];if(x.h!==undefined){if(i===S_.a&&x.h.replace(/[^A-Za-zÀ-ú]/g,"").toLowerCase()===S_.t.replace(/[^A-Za-zÀ-ú]/g,"").toLowerCase())continue;h+='<h3 class="lh" id="b'+i+'">'+esc(x.h)+'</h3>'}else h+='<p id="b'+i+'">'+lbMark(x.t)+'</p>'}
-  $("#lbody").innerHTML=h;$("#ls").style.display="none";libLayout(bi,last)}
-function libLayout(bi,last){const w=$("#lwrap"),b=$("#lbody"),pag=lmode()==="pag";w.classList.toggle("scr",!pag);b.classList.toggle("pag",pag);$("#lbar").style.display="flex";
-  b.style.columnWidth="";b.style.columnGap="";b.style.transform="";
-  if(pag){const W=w.clientWidth;b.style.width=W+"px";b.style.columnWidth=W+"px";b.style.columnGap="0px";b.style.width="auto";
-    b.style.height=w.clientHeight+"px";LNP=Math.max(1,Math.round(b.scrollWidth/W));LPG=last?LNP-1:0;
-    const el=bi!=null&&$("#b"+bi);if(el){LPG=Math.max(0,Math.min(LNP-1,Math.floor(el.offsetLeft/W)))}
-    libPage(LPG);if(el){el.classList.add("hl");setTimeout(()=>el.classList.remove("hl"),2500)}}
-  else{b.style.height="";b.style.width="";LNP=1;LPG=0;w.scrollTop=0;const el=bi!=null&&$("#b"+bi);if(el){el.scrollIntoView({block:"center"});el.classList.add("hl");setTimeout(()=>el.classList.remove("hl"),2500)}libInfo()}}
-function libPage(n){const w=$("#lwrap"),b=$("#lbody");LPG=Math.max(0,Math.min(LNP-1,n));b.style.transform="translateX("+(-LPG*w.clientWidth)+"px)";libInfo()}
-function libInfo(){const S_=LSEC[LI];$("#lht").textContent=S_.t;$("#lbt").innerHTML=(lmode()==="pag"?"Pagina "+(LPG+1)+" di "+LNP+" · ":"")+"sezione "+(LI+1)+"/"+LSEC.length}
-function libStep(d){if(lmode()==="pag"){const n=LPG+d;if(n>=0&&n<LNP){libPage(n);return}if(d>0&&LI<LSEC.length-1)libSec(LI+1);else if(d<0&&LI>0)libSec(LI-1,null,true)}else{const n=LI+d;if(n>=0&&n<LSEC.length)libSec(n)}}
-function libIdx(){const box=$("#ls");if(box.style.display==="block"){box.style.display="none";return}$("#lq").style.display="none";box.style.display="block";
-  box.innerHTML=LSEC.map((x,k)=>'<button class="lr" onclick="libSec('+k+')">'+esc(x.t)+'<small>pag. '+x.p+' del libretto</small></button>').join("")}
-function libSrch(){const q=$("#lq");const on=q.style.display!=="block";q.style.display=on?"block":"none";if(on){$("#ls").style.display="none";q.focus()}else{q.value="";$("#ls").style.display="none"}}
-function libOpt(){const box=$("#ls");if(box.style.display==="block"&&box.dataset.o==="1"){box.style.display="none";return}$("#lq").style.display="none";box.dataset.o="1";box.style.display="block";
-  const light=LS.g("llight")===1,pg=lmode()==="pag";
-  box.innerHTML='<button class="lr" onclick="libFont(-1)">Carattere più piccolo (A−)</button><button class="lr" onclick="libFont(1)">Carattere più grande (A+)</button><button class="lr" onclick="libTheme()">Sfondo: '+(light?"chiaro":"scuro")+' — cambia</button><button class="lr" onclick="libMode()">Lettura: '+(pg?"pagine da girare":"scorrimento")+' — cambia</button>'}
-function libFont(d){const v=Math.max(14,Math.min(34,(+(LS.g("lf")||19))+d*2));LS.s("lf",v);libSize();libLayout(null);$("#ls").style.display="none"}
-function libTheme(){const l=LS.g("llight")===1?0:1;LS.s("llight",l);$("#lib").classList.toggle("light",l===1);libOpt();libOpt()}
-function libMode(){LS.s("lmode",lmode()==="pag"?"scr":"pag");$("#ls").style.display="none";libSec(LI)}
-function libClose(){$("#lib").style.display="none"}
-function libSearch(q){const box=$("#ls");box.dataset.o="";q=q.trim().toLowerCase();if(q.length<3){box.style.display="none";return}
-  const r=[];LB.blocks.forEach((x,i)=>{const t=(x.h!==undefined?x.h:x.t.replace(/[-]/g,"")),k=t.toLowerCase().indexOf(q);if(k>=0)r.push([i,t.slice(Math.max(0,k-40),k+80)])});
-  const secOf=i=>LSEC.findIndex(s=>i>=s.a&&i<s.b);
-  box.style.display="block";box.innerHTML=r.length?r.slice(0,60).map(x=>{const k=secOf(x[0]);return '<button class="lr" onclick="libSec('+k+','+x[0]+')">'+esc(LSEC[k].t)+'<small>…'+esc(x[1])+'…</small></button>'}).join(""):'<div class="empty">Nessun risultato</div>'}
-(function(){let x0=0,y0=0,t0=0;const w=$("#lwrap");w.addEventListener("touchstart",e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
- w.addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)<50||Math.abs(dy)>Math.abs(dx)*0.7||Date.now()-t0>800)return;e.preventDefault&&0;libStep(dx<0?1:-1)},{passive:true});
- w.addEventListener("click",e=>{if(lmode()!=="pag"||e.target.closest("a"))return;const r=w.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;if(x>0.66)libStep(1);else if(x<0.34)libStep(-1)});
- addEventListener("resize",()=>{if($("#lib").style.display==="flex"&&LB)libLayout(null)})})();
+// ===== LIBRETTO: pagina a parte, stile Preghi =====
+function libOpen(){location.href="libretto.html"}
 // ===== SWIPE TRA SCHEDE =====
 (function(){let x0=0,y0=0,t0=0;const m=$("#m"),K=["avvisi","eventi","preghiere"];
  m.addEventListener("touchstart",e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
@@ -242,8 +176,7 @@ $("#upd").onclick=async()=>{const N=window.OpereNative;
 $("#bk").onclick=()=>history.back();
 history.replaceState({v:"base"},"");history.pushState({v:"home"},"");
 addEventListener("popstate",e=>{const st=e.state&&e.state.v;
-  if($("#lib").style.display==="flex"){libClose();S.view="home";if(st==="base"){history.pushState({v:"home"},"")}render();return}
-  if(st==="base"){if(S.view==="home"){history.back();setTimeout(()=>{try{window.OpereNative&&window.OpereNative.esci()}catch(e){}},200);return}S.view="home";history.pushState({v:"home"},"")}else S.view="home";render()});
+    if(st==="base"){if(S.view==="home"){history.back();setTimeout(()=>{try{window.OpereNative&&window.OpereNative.esci()}catch(e){}},200);return}S.view="home";history.pushState({v:"home"},"")}else S.view="home";render()});
 const au=LS.g("auth");if(au){S.user=au.user;S.pin=au.pin;if(au.user.ruolo==="responsabile"){S.cur=au.user.opera}}
 render();load().then(render);
 fetch("feed.json?"+Date.now()).then(r=>r.json()).then(f=>{FEED=f;render()}).catch(()=>{});
