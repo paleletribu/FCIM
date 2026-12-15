@@ -29,9 +29,11 @@ def testo(h):
     return re.sub(r"[ \t\r\f\v\xa0]+", " ", re.sub(r"\n\s*\n+", "\n", h)).strip()
 
 def meta(h, p):
-    m = re.search(r'<meta[^>]+(?:property|name)=["\']%s["\'][^>]+content=["\']([^"\']*)' % p, h, re.I) or \
-        re.search(r'<meta[^>]+content=["\']([^"\']*)["\'][^>]+(?:property|name)=["\']%s["\']' % p, h, re.I)
-    return html.unescape(m.group(1)).strip() if m else ""
+    for tag in re.findall(r"<meta\b[^>]*>", h, re.I):
+        if re.search(r'(?:property|name)\s*=\s*["\']%s["\']' % p, tag, re.I):
+            m = re.search(r'content\s*=\s*(["\'])(.*?)\1', tag, re.I | re.S)
+            if m: return html.unescape(m.group(2)).strip()
+    return ""
 
 def date_list(t):
     out = set()
