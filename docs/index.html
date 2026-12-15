@@ -43,7 +43,7 @@ details.card summary{cursor:pointer;font-weight:600}details.card p{white-space:p
 </style></head><body>
 <header><button id="bk" style="display:none">‹</button><h1 id="ttl">Opere FCIM</h1><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 4</footer>
+<footer>CxAdGeM_Fp · Mk 5</footer>
 <div class="msg" id="msg"></div>
 <div id="lib"><div class="bar"><button onclick="history.back()">✕</button><span id="lpn" style="min-width:64px;font-size:14px">1 / 160</span><input id="lg" type="number" inputmode="numeric" placeholder="Pag." onchange="lib_go(this.value)"><input id="lq" type="search" placeholder="Cerca" style="flex:1;width:auto" oninput="libSearch(this.value)"></div><div id="lsc"></div><div id="ls"></div></div>
 <script>
@@ -151,8 +151,8 @@ function loginV(m){$("#ttl").textContent="Accesso";
   if(S.user){m.innerHTML='<div class="card">Sei dentro come <b>'+(isCr()?"Creatore (tutte le opere)":"Responsabile di "+esc((opById(S.user.opera)||{}).nome))+'</b>.<br><button class="btn d" onclick="logout()">Esci</button></div>';return}
   m.innerHTML='<div class="card"><label>PIN (creatore o responsabile dell\'opera)</label><input id="lp" type="password" inputmode="numeric" autocomplete="off"><button class="btn" onclick="doLogin()">Entra</button><div class="mut">Senza PIN usi l\'app come fruitore: vedi avvisi, eventi e preghiere e puoi aggiungere le tue preghiere.</div></div>'+
   '<div class="card"><b>Opera in uso: '+esc((opById(S.cur)||{}).nome||"nessuna")+'</b><br><button class="btn s" onclick="S.cur=null;LS.s(\'myop\',null);S.view=\'home\';history.back();setTimeout(render,50)">Cambia opera</button></div>'}
-async function doLogin(){const p=$("#lp").value.trim();const r=await call({action:"login",pin:p});if(r.ok){S.user={ruolo:r.ruolo,opera:r.opera};S.pin=p;LS.s("auth",{user:S.user,pin:p});if(r.ruolo==="responsabile"){S.cur=r.opera;LS.s("myop",r.opera)}toast("Accesso eseguito");history.back()}else toast(r.err)}
-function logout(){S.user=null;S.pin="";LS.s("auth",null);history.back()}
+async function doLogin(){const p=$("#lp").value.trim();const r=await call({action:"login",pin:p});if(r.ok){S.user={ruolo:r.ruolo,opera:r.opera};S.pin=p;LS.s("auth",{user:S.user,pin:p});if(r.ruolo==="responsabile"){if(LS.g("pre")===null)LS.s("pre",{o:S.cur||null});S.cur=r.opera;LS.s("myop",r.opera)}toast("Accesso eseguito");history.back()}else toast(r.err)}
+function logout(){S.user=null;S.pin="";LS.s("auth",null);const p=LS.g("pre");if(p){S.cur=p.o;LS.s("myop",p.o);LS.s("pre",null)}history.back()}
 const base=()=>(APP_URL||location.href.split("?")[0].split("#")[0]);
 function msgFor(o){return"Ciao! Questa è l'app di "+(o?o.nome:"tutte le opere della Famiglia del Cuore Immacolato di Maria")+": avvisi, eventi e libretto di preghiera. Aprila da qui"+(o?"":" e scegli la tua opera")+":\n"+base()+(o?"?opera="+o.id:"")+"\n\niPhone: apri il link in Safari, tocca Condividi e poi \"Aggiungi alla schermata Home\".\nAndroid: installa l'app da qui: "+APK_URL}
 function manageV(m){$("#ttl").textContent="Opere e link";
