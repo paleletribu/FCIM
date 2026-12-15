@@ -32,26 +32,30 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:18px 0 24px}
 .chip{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;margin:0 6px 6px 0;font-size:14px}.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 h2.sec{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:14px 2px 6px}
 details.card summary{cursor:pointer;font-weight:600}details.card p{white-space:pre-wrap;margin:8px 0 0}
-#lib{position:fixed;inset:0;z-index:20;background:#111;display:none;flex-direction:column}
+#lib{position:fixed;inset:0;z-index:20;background:var(--bg);color:var(--ink);display:none;flex-direction:column}
 #lib .bar{display:flex;gap:6px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--pri);color:#fff}
-#lib .bar button,#lib .bar input{margin:0;border-radius:10px;border:0;padding:8px 10px;font-size:14px}#lib .bar button{background:rgba(255,255,255,.2);color:#fff}#lib .bar input{width:70px;background:#fff;color:#111}
-#lsc{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
-#lsc .pg{min-width:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;background:#222}
-#lsc img{max-width:100%;max-height:100%;object-fit:contain;background:#fff}
-#ls{position:absolute;left:0;right:0;top:56px;bottom:0;background:var(--bg);color:var(--ink);overflow:auto;padding:12px;display:none}
+#lib .bar button{margin:0;border-radius:10px;border:0;padding:8px 10px;font-size:14px;background:rgba(255,255,255,.2);color:#fff}
+#lib .bar input{margin:0;border-radius:10px;border:0;padding:8px 10px;font-size:14px;background:#fff;color:#111;flex:1;min-width:0;width:auto}
+#lbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 40px;line-height:1.5}
+#lbody h3.lh{font-size:1.05em;text-transform:uppercase;letter-spacing:.04em;color:var(--pri);margin:1.3em 0 .4em}
+#lbody h2.lt{font-size:1.35em;margin:.2em 0 .6em;color:var(--pri)}
+#lbody p{margin:0 0 .8em;white-space:pre-line}
+#lbody .pn{font-size:.7em;color:var(--mut);margin:-.4em 0 .6em}
+#lbody .hl{background:#ffe38a;color:#111}
+.lnav{display:flex;gap:8px;margin-top:18px}.lnav button{flex:1;margin:0}
+#ls{position:absolute;left:0;right:0;top:calc(56px + env(safe-area-inset-top));bottom:0;background:var(--bg);color:var(--ink);overflow:auto;padding:12px;display:none}
 .empty{text-align:center;color:var(--mut);padding:24px 0}
 </style></head><body>
 <header><button id="bk" style="display:none">‹</button><h1 id="ttl">Opere FCIM</h1><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 5</footer>
+<footer>CxAdGeM_Fp · Mk 6</footer>
 <div class="msg" id="msg"></div>
-<div id="lib"><div class="bar"><button onclick="history.back()">✕</button><span id="lpn" style="min-width:64px;font-size:14px">1 / 160</span><input id="lg" type="number" inputmode="numeric" placeholder="Pag." onchange="lib_go(this.value)"><input id="lq" type="search" placeholder="Cerca" style="flex:1;width:auto" oninput="libSearch(this.value)"></div><div id="lsc"></div><div id="ls"></div></div>
+<div id="lib"><div class="bar"><button onclick="history.back()">✕</button><button onclick="libIdx()">☰</button><button onclick="libFont(-1)">A−</button><button onclick="libFont(1)">A+</button><input id="lq" type="search" placeholder="Cerca" oninput="libSearch(this.value)"></div><div id="lbody"></div><div id="ls"></div></div>
 <script>
 // ===== CONFIGURAZIONE =====
 const API_URL = ""; // URL dell'app web Apps Script (…/exec). Vuoto = modalità prova (dati solo su questo telefono; PIN creatore 0000, responsabili 1111…)
 const APP_URL = "https://paleletribu.github.io/FCIM/"; // indirizzo pubblico dell'app (per i link da mandare)
 const APK_URL = "https://github.com/paleletribu/FCIM/releases/latest/download/Opere.apk"; // app Android
-const NPAG = 160;   // pagine del libretto (cartella libretto/)
 const DEF_OPERE=[["birgi","Opera Birgi","https://www.operabirgi.it"],["montignoso","Opera Montignoso","https://www.operamontignoso.it"],["villatroili","Opera Villa Troili","https://www.operavillatroili.it"],["ostuni","Opera Ostuni","https://www.operaostuni.it"],["forli","Opera Forlì","https://www.operaforli.it"],["fatima","Opera Fatima","https://www.operafatima.pt"],["aracaju","Opera Aracaju","https://www.operaaracaju.com.br"]];
 const KINDS={avvisi:"Avviso",eventi:"Evento",preghiere:"Preghiera"};
 // ===== STATO =====
@@ -160,18 +164,29 @@ function manageV(m){$("#ttl").textContent="Opere e link";
   S.opere.map(o=>'<div class="card" data-id="'+esc(o.id)+'"><h3>'+esc(o.nome)+'</h3><label>Sito</label><input class="s" value="'+esc(o.sito)+'"><label>Mail dell\'opera</label><input class="e" type="email" value="'+esc(o.mail)+'"><label>PIN del responsabile (vuoto = invariato)</label><input class="p" inputmode="numeric"><button class="btn" onclick="saveOp(this)">Salva</button><div><button class="btn s" onclick="cpTxt(msgFor(opById(\''+esc(o.id)+'\')))">Copia link</button><a class="btn s" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(msgFor(o)).replace(/'/g,"%27")+'">WhatsApp</a></div></div>').join("")}
 async function saveOp(b){const c=b.closest(".card"),o=opById(c.dataset.id);const r=await call({action:"saveOpera",pin:S.pin,opera:{id:o.id,nome:o.nome,sito:c.querySelector(".s").value.trim(),mail:c.querySelector(".e").value.trim(),pin:c.querySelector(".p").value.trim()}});if(r.ok){await load();toast("Salvato")}else toast(r.err)}
 function cpTxt(t){try{navigator.clipboard.writeText(t).then(()=>toast("Copiato"),()=>toast("Copia non riuscita"))}catch(e){toast("Copia non riuscita")}}
-// ===== LIBRETTO =====
-let LP=1,LT=null,built=false;
-function libOpen(){const L=$("#lib");L.style.display="flex";
-  if(!built){built=true;const sc=$("#lsc");let h="";for(let i=1;i<=NPAG;i++)h+='<div class="pg"><img loading="lazy" alt="Pagina '+i+'" src="libretto/p'+String(i).padStart(3,"0")+'.webp"></div>';sc.innerHTML=h;
-    let t;sc.addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(()=>{LP=Math.round(sc.scrollLeft/sc.clientWidth)+1;$("#lpn").textContent=LP+" / "+NPAG;LS.s("lp",LP)},120)})}
-  history.pushState({v:"lib"},"");lib_go(LS.g("lp")||1)}
-function lib_go(n){n=Math.max(1,Math.min(NPAG,n|0));const sc=$("#lsc");sc.scrollTo({left:(n-1)*sc.clientWidth});LP=n;$("#lpn").textContent=n+" / "+NPAG;$("#ls").style.display="none"}
+// ===== LIBRETTO (testo) =====
+let LB=null,LSEC=[],LI=0;
+const lbMark=t=>esc(t).replace(/\ue000/g,"<b>").replace(/\ue001/g,"</b>").replace(/\ue002/g,"<i>").replace(/\ue003/g,"</i>");
+async function libLoad(){if(LB)return true;try{LB=await (await fetch("libretto/libretto.json")).json()}catch(e){toast("Libretto non disponibile");return false}
+  const nav=[{t:"Inizio",i:0,p:1}];LB.nav.forEach(n=>{const l=nav[nav.length-1];if(n.i===l.i){l.t=l.t==="Inizio"?n.t:l.t+" / "+n.t}else nav.push(n)});
+  LSEC=nav.map((n,k)=>({t:n.t,p:n.p,a:n.i,b:k+1<nav.length?nav[k+1].i:LB.blocks.length}));return true}
+async function libOpen(){if(!await libLoad())return;const L=$("#lib");L.style.display="flex";$("#lq").value="";$("#ls").style.display="none";
+  $("#lbody").style.fontSize=(LS.g("lf")||17)+"px";history.pushState({v:"lib"},"");libSec(LS.g("lsec")||0)}
+function libSec(k,bi){k=Math.max(0,Math.min(LSEC.length-1,k|0));LI=k;LS.s("lsec",k);const S_=LSEC[k];let h='<h2 class="lt">'+esc(S_.t)+'</h2><div class="pn">pag. '+S_.p+' · '+(k+1)+'/'+LSEC.length+'</div>';
+  for(let i=S_.a;i<S_.b;i++){const x=LB.blocks[i];if(x.h!==undefined){if(i===S_.a&&x.h.replace(/[^A-Za-zÀ-ú]/g,"").toLowerCase()===S_.t.replace(/[^A-Za-zÀ-ú]/g,"").toLowerCase())continue;h+='<h3 class="lh" id="b'+i+'">'+esc(x.h)+'</h3>'}else h+='<p id="b'+i+'">'+lbMark(x.t)+'</p>'}
+  h+='<div class="lnav"><button class="btn s" onclick="libSec(LI-1)"'+(k?"":" disabled")+'>‹ Prec.</button><button class="btn s" onclick="libSec(LI+1)"'+(k<LSEC.length-1?"":" disabled")+'>Succ. ›</button></div>';
+  const bd=$("#lbody");bd.innerHTML=h;$("#ls").style.display="none";
+  const el=bi!=null&&$("#b"+bi);if(el){el.scrollIntoView({block:"center"});el.classList.add("hl");setTimeout(()=>el.classList.remove("hl"),2500)}else bd.scrollTop=0}
+function libIdx(){const box=$("#ls");if(box.style.display==="block"){box.style.display="none";return}box.style.display="block";
+  box.innerHTML=LSEC.map((x,k)=>'<div class="card" onclick="libSec('+k+')"><b>'+esc(x.t)+'</b> <span class="mut">· pag. '+x.p+'</span></div>').join("")}
+function libFont(d){const v=Math.max(13,Math.min(30,(+(LS.g("lf")||17))+d*2));LS.s("lf",v);$("#lbody").style.fontSize=v+"px"}
 function libClose(){$("#lib").style.display="none"}
-async function libSearch(q){const box=$("#ls");q=q.trim().toLowerCase();if(q.length<3){box.style.display="none";return}
-  if(!LT){try{LT=await (await fetch("libretto/testo.json")).json()}catch(e){box.style.display="block";box.textContent="Ricerca non disponibile";return}}
-  const r=[];LT.forEach((t,i)=>{const k=t.toLowerCase().indexOf(q);if(k>=0)r.push([i+1,t.slice(Math.max(0,k-40),k+80)])});
-  box.style.display="block";box.innerHTML=r.length?r.slice(0,60).map(x=>'<div class="card" onclick="lib_go('+x[0]+')"><b>p. '+x[0]+'</b> <span class="mut">…'+esc(x[1])+'…</span></div>').join(""):'<div class="empty">Nessun risultato</div>'}
+function libSearch(q){const box=$("#ls");q=q.trim().toLowerCase();if(q.length<3){box.style.display="none";return}
+  const r=[];LB.blocks.forEach((x,i)=>{const t=(x.h!==undefined?x.h:x.t.replace(/[\ue000-\ue003]/g,"")),k=t.toLowerCase().indexOf(q);if(k>=0)r.push([i,t.slice(Math.max(0,k-40),k+80)])});
+  const secOf=i=>LSEC.findIndex(s=>i>=s.a&&i<s.b);
+  box.style.display="block";box.innerHTML=r.length?r.slice(0,60).map(x=>{const k=secOf(x[0]);return '<div class="card" onclick="libSec('+k+','+x[0]+')"><b>'+esc(LSEC[k].t)+'</b> <span class="mut">p. '+LB.blocks[x[0]].p+' …'+esc(x[1])+'…</span></div>'}).join(""):'<div class="empty">Nessun risultato</div>'}
+(function(){let x0=0,y0=0,t0=0;const b=$("#lbody");b.addEventListener("touchstart",e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
+ b.addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;if(Math.abs(dx)<80||Math.abs(dy)>Math.abs(dx)*0.6||Date.now()-t0>700)return;libSec(LI+(dx<0?1:-1))},{passive:true})})();
 // ===== SWIPE TRA SCHEDE =====
 (function(){let x0=0,y0=0,t0=0;const m=$("#m"),K=["avvisi","eventi","preghiere"];
  m.addEventListener("touchstart",e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;t0=Date.now()},{passive:true});
