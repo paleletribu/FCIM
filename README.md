@@ -10,6 +10,6 @@ Avvisi, eventi e preghiere per ogni opera della Famiglia del Cuore Immacolato di
 
 1. **Pages**: Impostazioni > Pages > Branch `main`, cartella `/docs`. Indirizzo: https://paleletribu.github.io/FCIM/
 2. **Foglio**: nuovo Foglio Google > Estensioni > Apps Script > incolla `backend/Code.gs`, cambia `PIN_CREATORE`, Distribuisci > Applicazione web (Esegui come: me, Accesso: Chiunque). Copia l'URL `/exec` nella riga `API_URL` di `docs/index.html`.
-3. **APK**: Impostazioni > Secrets > Actions > `CHIAVE_FIRMA` = chiave `.jks` in base64 (la stessa di MyWatch va bene, con alias `opere` e password `opere`; per una nuova: `keytool -genkeypair -keystore chiave.jks -alias opere -storepass opere -keypass opere -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=Opere"` poi `base64 -w0 chiave.jks`). Poi Actions > APK > Run workflow. L'APK esce nelle Release come `Opere.apk`.
+3. **APK**: Impostazioni > Secrets > Actions > `CHIAVE_FIRMA` = chiave `.jks` in base64 (la stessa di MyWatch: alias e password `mywatch`; per una nuova: `keytool -genkeypair -keystore chiave.jks -alias mywatch -storepass mywatch -keypass mywatch -keyalg RSA -keysize 2048 -validity 36500 -dname "CN=Opere"` poi `base64 -w0 chiave.jks`). Poi Actions > APK > Run workflow. L'APK esce nelle Release come `Opere.apk`.
 
 Nel deposito non va nessun dato e nessuna chiave. In modalità prova (senza `API_URL`) i dati restano sul telefono: PIN creatore 0000, responsabili 1111 e seguenti.

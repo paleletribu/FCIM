@@ -13,9 +13,9 @@ android {
     signingConfigs {
         create("mia") {
             storeFile = rootProject.file("chiave.jks")
-            storePassword = "opere"
-            keyAlias = "opere"
-            keyPassword = "opere"
+            storePassword = "mywatch"
+            keyAlias = "mywatch"
+            keyPassword = "mywatch"
         }
     }
     buildTypes { getByName("release") { signingConfig = signingConfigs.getByName("mia") } }
