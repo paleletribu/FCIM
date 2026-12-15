@@ -16,7 +16,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
 // La pagina sta su GitHub Pages: si aggiorna da sola, senza reinstallare l'app
-private const val PAGINA = "https://paleletribu.github.io/opere/"
+private const val PAGINA = "https://paleletribu.github.io/FCIM/"
 
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
