@@ -46,9 +46,9 @@ details.card summary{cursor:pointer;font-weight:600}details.card p{white-space:p
 #ls{position:absolute;left:0;right:0;top:calc(56px + env(safe-area-inset-top));bottom:0;background:var(--bg);color:var(--ink);overflow:auto;padding:12px;display:none}
 .empty{text-align:center;color:var(--mut);padding:24px 0}
 </style></head><body>
-<header><button id="bk" style="display:none">‹</button><h1 id="ttl">Opere FCIM</h1><button id="acc">Accedi</button></header>
+<header><button id="bk" style="display:none">‹</button><h1 id="ttl">Opere FCIM</h1><button id="upd" title="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 6</footer>
+<footer>CxAdGeM_Fp · Mk 7</footer>
 <div class="msg" id="msg"></div>
 <div id="lib"><div class="bar"><button onclick="history.back()">✕</button><button onclick="libIdx()">☰</button><button onclick="libFont(-1)">A−</button><button onclick="libFont(1)">A+</button><input id="lq" type="search" placeholder="Cerca" oninput="libSearch(this.value)"></div><div id="lbody"></div><div id="ls"></div></div>
 <script>
@@ -195,6 +195,8 @@ function libSearch(q){const box=$("#ls");q=q.trim().toLowerCase();if(q.length<3)
   const i=K.indexOf(S.tab),n=dx<0?i+1:i-1;if(n<0||n>=K.length)return;S.tab=K[n];render();window.scrollTo(0,0)},{passive:true})})();
 // ===== AVVIO =====
 $("#acc").onclick=()=>go("login");
+$("#upd").onclick=async()=>{toast("Aggiorno…");try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistrations();for(const x of r)await x.unregister()}if(window.caches){for(const k of await caches.keys())await caches.delete(k)}}catch(e){}
+ location.href=location.pathname+location.search.replace(/[?&]v=\d+/,"")+(location.search?"&":"?")+"v="+Date.now()};
 $("#bk").onclick=()=>history.back();
 history.replaceState({v:"base"},"");history.pushState({v:"home"},"");
 addEventListener("popstate",e=>{const st=e.state&&e.state.v;
