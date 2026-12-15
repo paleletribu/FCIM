@@ -48,7 +48,7 @@ details.card summary{cursor:pointer;font-weight:600}details.card p{white-space:p
 </style></head><body>
 <header><button id="bk" style="display:none">‹</button><h1 id="ttl">Opere FCIM</h1><button id="upd" title="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 8</footer>
+<footer>CxAdGeM_Fp · Mk 9</footer>
 <div class="msg" id="msg"></div>
 <div id="lib"><div class="bar"><button onclick="history.back()">✕</button><button onclick="libIdx()">☰</button><button onclick="libFont(-1)">A−</button><button onclick="libFont(1)">A+</button><input id="lq" type="search" placeholder="Cerca" oninput="libSearch(this.value)"></div><div id="lbody"></div><div id="ls"></div></div>
 <script>
@@ -62,6 +62,7 @@ const KINDS={avvisi:"Avviso",eventi:"Evento",preghiere:"Preghiera"};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https?:\/\//i.test(u)?u:"";
+let FEED=null;
 let S={opere:[],avvisi:[],eventi:[],preghiere:[],user:null,pin:"",view:"home",cur:null,tab:"avvisi",past:false};
 const LS={g(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const params=new URLSearchParams(location.search||"");
@@ -119,6 +120,11 @@ function items(list,kind,full){if(!list.length)return'<div class="empty">Niente 
    if(kind==="preghiere")return'<details class="card"><summary>'+esc(i.titolo)+' '+tags(i,full)+'</summary><p>'+esc(i.testo)+'</p>'+ed+'</details>';
    return'<div class="card">'+(kind==="eventi"?'<span class="date">'+fdate(i.data)+(i.ora?'<br>'+esc(i.ora):'')+'</span>':'')+'<h3>'+esc(i.titolo)+'</h3>'+tags(i,full)+
   (kind==="eventi"&&i.luogo?'<div class="mut">📍 '+esc(i.luogo)+'</div>':'')+(i.testo?'<p style="white-space:pre-wrap;margin:8px 0 0">'+esc(i.testo)+'</p>':'')+ed+'<div style="clear:both"></div></div>'}).join("")}
+function feedH(k,o){if(!FEED)return"";const t=today(),ok=i=>i.kind===k&&(S.cur==="*"||i.site==="fcim"||i.site===S.cur);
+  let l=FEED.items.filter(ok);if(k==="eventi"){l=l.filter(i=>!i.date.length||i.date.some(d=>d>=t));l.sort((a,b)=>((a.date.find(d=>d>=t)||"9")>(b.date.find(d=>d>=t)||"9"))?1:-1)}else l.sort((a,b)=>b.id-a.id);
+  if(!l.length)return"";const nm=x=>x==="fcim"?"fcim.it":((S.opere.find(q=>q.id===x)||{}).nome||x);
+  return'<h2 class="sec">Dai siti ('+(k==="eventi"?"eventi":"avvisi e notizie")+')</h2>'+l.slice(0,15).map(i=>{const d=i.date.find(x=>x>=t);
+   return'<a class="card" style="display:block;color:inherit;text-decoration:none" href="'+esc(i.url)+'" target="_blank" rel="noopener">'+(d?'<span class="date">'+fdate(d)+(i.ora?'<br>'+esc(i.ora):'')+'</span>':'')+'<h3>'+esc(i.titolo)+'</h3><span class="chip">'+esc(nm(i.site))+'</span>'+(i.luogo?'<div class="mut">📍 '+esc(i.luogo)+'</div>':'')+(i.testo?'<p class="mut" style="margin:6px 0 0">'+esc(i.testo)+'</p>':'')+'<div style="clear:both"></div></a>'}).join("")}
 function mine(){return LS.g("mie")||[]}
 function home(m){const all=S.cur==="*",o=opById(S.cur);$("#ttl").textContent=all?"Tutte le opere":(o?o.nome:"Opere FCIM");
   let h='<button class="big" onclick="libOpen()">📖 Libretto di preghiera<small>Francesco e Giacinta, pregate con me</small></button><a class="btn s" style="display:block;text-align:center;margin:0 0 10px" href="https://fcim.it" target="_blank" rel="noopener">🌐 Sito della Famiglia · fcim.it</a>';
@@ -127,9 +133,9 @@ function home(m){const all=S.cur==="*",o=opById(S.cur);$("#ttl").textContent=all
   h+='<div class="tabs">'+Object.keys(KINDS).map(k=>'<button class="'+(S.tab===k?"on":"")+'" onclick="S.tab=\''+k+'\';render()">'+({avvisi:"Avvisi",eventi:"Eventi",preghiere:"Preghiere"})[k]+'</button>').join("")+'</div>';
   if(isResp(S.cur)||(isCr()&&all))h+='<div style="margin-bottom:8px"><button class="btn" onclick="newItem()">+ Pubblica</button>'+(isCr()?'<button class="btn s" onclick="go(\'manage\')">Opere e link</button>':'')+'</div>';
   const k=S.tab,L=S[k].filter(i=>forOp(i,S.cur));
-  if(all){h+=items(k==="eventi"?sortEv(L):sortAv(L),k,true)}
-  else if(k==="avvisi"){const g=sortAv(L.filter(isGen)),p=sortAv(L.filter(i=>!isGen(i)));h+='<h2 class="sec">Avvisi generali</h2>'+items(g,k)+'<h2 class="sec">Avvisi di '+esc(o?o.nome.replace("Opera ","")+"":"")+'</h2>'+items(p,k)}
-  else if(k==="eventi"){let l=sortEv(L);if(!S.past)l=l.filter(i=>i.data>=today());h+=items(l,k)+'<div style="text-align:center"><button class="btn s" onclick="S.past=!S.past;render()">'+(S.past?"Solo prossimi":"Mostra anche passati")+'</button></div>'}
+  if(all){h+=items(k==="eventi"?sortEv(L):sortAv(L),k,true)+(k!=="preghiere"?feedH(k,o):"")}
+  else if(k==="avvisi"){const g=sortAv(L.filter(isGen)),p=sortAv(L.filter(i=>!isGen(i)));h+='<h2 class="sec">Avvisi generali</h2>'+items(g,k)+'<h2 class="sec">Avvisi di '+esc(o?o.nome.replace("Opera ","")+"":"")+'</h2>'+items(p,k)+feedH(k,o)}
+  else if(k==="eventi"){let l=sortEv(L);if(!S.past)l=l.filter(i=>i.data>=today());h+=items(l,k)+'<div style="text-align:center"><button class="btn s" onclick="S.past=!S.past;render()">'+(S.past?"Solo prossimi":"Mostra anche passati")+'</button></div>'+feedH(k,o)}
   else{h+='<h2 class="sec">Preghiere dell\'opera</h2>'+items(sortAv(L),k)+'<h2 class="sec">Le mie preghiere (solo su questo telefono)</h2>'+mineH()}
   m.innerHTML=h}
 function mineH(){const l=mine();return(l.length?l.map((p,i)=>'<details class="card"><summary>'+esc(p.titolo)+'</summary><p>'+esc(p.testo)+'</p><button class="btn d" onclick="delMine('+i+')">Elimina</button></details>').join(""):'<div class="empty">Nessuna</div>')+'<div style="text-align:center"><button class="btn s" onclick="ED={kind:\'mia\',item:{titolo:\'\',testo:\'\'}};go(\'form\')">+ Aggiungi una mia preghiera</button></div>'}
@@ -204,5 +210,6 @@ addEventListener("popstate",e=>{const st=e.state&&e.state.v;
   if(st==="base"){if(S.view==="home"){history.back();setTimeout(()=>{try{window.OpereNative&&window.OpereNative.esci()}catch(e){}},200);return}S.view="home";history.pushState({v:"home"},"")}else S.view="home";render()});
 const au=LS.g("auth");if(au){S.user=au.user;S.pin=au.pin;if(au.user.ruolo==="responsabile"){S.cur=au.user.opera}}
 render();load().then(render);
+fetch("feed.json?"+Date.now()).then(r=>r.json()).then(f=>{FEED=f;render()}).catch(()=>{});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
