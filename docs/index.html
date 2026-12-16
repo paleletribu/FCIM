@@ -67,6 +67,9 @@ h2.sec{display:block;font-size:17px;letter-spacing:-.02em;margin:22px 2px 10px}
 .opera .sub i{font-style:normal;color:var(--accent);font-size:16px;font-weight:700}
 .opera.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:14px;background:linear-gradient(120deg,var(--deep),var(--deep2));color:#f7efe0}
 .opera.wide .sub{color:#bcd2c8}.opera.wide .ava{background:rgba(255,255,255,.14);color:#f3e3c2}
+.opera.wide .ava.logo{background:#fff;border:1px solid var(--line);padding:3px;box-sizing:border-box}
+.item .ava.logo{background:#fff;border:1px solid var(--line);overflow:hidden;padding:2px;box-sizing:border-box}
+.item .ava.logo img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .note{background:var(--accent-soft);border:1px dashed #e3b48c;color:#7c4a22;border-radius:16px;padding:11px 14px;font-size:13px}
 @media(prefers-color-scheme:dark){:root:not([data-t]) .note{color:#eec27f}}
 :root[data-t=dark] .note{color:#eec27f}
@@ -119,7 +122,7 @@ details.item.fi summary{align-items:flex-start}
 </style></head><body>
 <header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="tm" title="Tema" aria-label="Tema">◐</button><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 16</footer>
+<footer>CxAdGeM_Fp · Mk 17</footer>
 <nav class="bottomnav hidden" id="bnav">
  <button data-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>Avvisi<span class="dot"></span></button>
  <button data-tab="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventi<span class="dot"></span></button>
@@ -202,7 +205,7 @@ function render(){
 function chooseV(m){$("#ttl").textContent="Opere FCIM";
   m.innerHTML='<div class="hello"><div class="kick">Benvenuto</div><h2>Qual è la<br>tua opera?</h2><p>Sceglila una volta: vedrai i suoi avvisi, gli eventi e le preghiere, più quelli generali della Famiglia.</p></div><div class="grid">'+
   S.opere.map(o=>'<button class="opera" onclick="pick(\''+esc(o.id)+'\')">'+((typeof OPLOGO!=="undefined"&&OPLOGO[o.id])?'<span class="ava logo"><img src="'+OPLOGO[o.id]+'" alt="Logo '+esc(opShort(o.nome))+'"></span>':'<span class="ava" style="background:'+(OPCOL[o.id]||"#17524b")+'">'+esc(opInit(o.nome))+'</span>')+'<span><b>'+esc(opShort(o.nome))+'</b><span class="sub">Opera FCIM <i>›</i></span></span></button>').join("")+
-  '<button class="opera wide" onclick="pick(\'*\')"><span class="ava">✦</span><span><b>Tutte le opere</b><span class="sub">Avvisi generali della Famiglia <i>›</i></span></span></button></div>'}
+  '<button class="opera wide" onclick="pick(\'*\')">'+((typeof OPLOGO!=="undefined"&&OPLOGO.generale)?'<span class="ava logo"><img src="'+OPLOGO.generale+'" alt="Logo Famiglia del Cuore Immacolato di Maria"></span>':'<span class="ava">✦</span>')+'<span><b>Tutte le opere</b><span class="sub">Avvisi generali della Famiglia <i>›</i></span></span></button></div>'}
 function pick(id){S.cur=id;LS.s("myop",id);S.view="home";render()}
 function openLib(){S.view="home";libOpen()}
 function items(list,kind,full){if(!list.length)return'<div class="empty">Niente da mostrare</div>';
@@ -212,7 +215,7 @@ function items(list,kind,full){if(!list.length)return'<div class="empty">Niente 
     '<span class="when">'+(i.ora?'<span>◷ '+esc(i.ora)+'</span>':'')+(i.luogo?'<span>⌖ '+esc(i.luogo)+'</span>':'')+'</span>'+
     (i.testo?'<p>'+esc(i.testo)+'</p>':'')+ed+'</span></div>';
    const gen=isGen(i),oid=opList(i.opere)[0],on=(opById(oid)||{}).nome||"";
-   return'<div class="item"><span class="ava" style="background:'+(gen?"#d06a2d":(OPCOL[oid]||"#17524b"))+'">'+(gen?"G":esc(opInit(on)))+'</span><span class="bd"><span class="meta">'+tags(i,full||gen)+'</span><b class="ttl">'+esc(i.titolo)+'</b>'+
+   return'<div class="item">'+((gen&&typeof OPLOGO!=="undefined"&&OPLOGO.generale)?'<span class="ava logo"><img src="'+OPLOGO.generale+'" alt="Logo Famiglia del Cuore Immacolato di Maria"></span>':'<span class="ava" style="background:'+(gen?"#d06a2d":(OPCOL[oid]||"#17524b"))+'">'+(gen?"G":esc(opInit(on)))+'</span>')+'<span class="bd"><span class="meta">'+tags(i,full||gen)+'</span><b class="ttl">'+esc(i.titolo)+'</b>'+
     (i.testo?'<p>'+esc(i.testo)+'</p>':'')+ed+'</span></div>'}).join("")}
 
 /* ---- testi dai siti: elenco, archivio, salvati ---- */
@@ -222,7 +225,7 @@ function feedItems(k,site){if(!FEED)return[];const t=today();let l=FEED.items.fi
   return l}
 function findFi(u){return(FEED&&FEED.items.find(i=>i.url===u))||(LS.g("salvati")||{})[u]||((LS.g("tolti")||{})[u]||{}).it}
 function fItem(i,gone){const sv=!!(LS.g("salvati")||{})[i.url],t=today(),d=(i.date||[]).find(x=>x>=t)||(i.date||[])[0],ev=i.kind==="eventi";
-  const lead=ev?dateBox(d):'<span class="ava" style="background:'+(i.site==="fcim"?"#d06a2d":(OPCOL[i.site]||"#17524b"))+'">'+(i.site==="fcim"?"G":esc(opInit(nmSito(i.site))))+'</span>';
+  const lead=ev?dateBox(d):((i.site==="fcim"&&typeof OPLOGO!=="undefined"&&OPLOGO.generale)?'<span class="ava logo"><img src="'+OPLOGO.generale+'" alt="Logo Famiglia del Cuore Immacolato di Maria"></span>':'<span class="ava" style="background:'+(i.site==="fcim"?"#d06a2d":(OPCOL[i.site]||"#17524b"))+'">'+(i.site==="fcim"?"G":esc(opInit(nmSito(i.site))))+'</span>');
   const paras=String(i.corpo||i.testo||"").split("\n").map(p=>'<p>'+esc(p)+'</p>').join("");
   const when=(i.ora?'<span>◷ '+esc(i.ora)+'</span>':'')+(i.luogo?'<span>⌖ '+esc(i.luogo)+'</span>':'');
   return'<details class="item fi">'+'<summary>'+lead+'<span class="bd"><span class="meta"><span class="tag green">'+esc(nmSito(i.site))+'</span>'+(i.pub&&!ev?'<span>'+esc(fdate(i.pub))+'</span>':'')+(gone?'<span class="tag">tolto dal sito</span>':'')+(sv?'<span class="tag">★ salvato</span>':'')+'</span><b class="ttl">'+esc(i.titolo)+'</b>'+(when?'<span class="when">'+when+'</span>':'')+'<span class="pv">'+esc(i.sub||i.testo||"")+'</span></span><span class="chev">›</span></summary>'+
