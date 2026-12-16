@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Opere FCIM</title>
 <meta name="theme-color" content="#103d38">
+<script>try{var _t=JSON.parse(localStorage.getItem("tema"));if(_t==="dark"||_t==="light")document.documentElement.dataset.t=_t}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +12,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#f6f1e7;--surface:#fffdf8;--card:#fffdf8;--ink:#182420;--mut:#6f7a72;--line:#e7ddcb;--deep:#103d38;--deep2:#17524b;--pri:#103d38;--accent:#d06a2d;--acc:#d06a2d;--accent-soft:#fbe7d7;--sage:#dce8dc;--radius:22px;--shadow:0 10px 28px rgba(24,45,40,.10),0 2px 6px rgba(24,45,40,.06);--ok:#2f7d4f;--err:#b3382c}
-@media(prefers-color-scheme:dark){:root{--bg:#101613;--surface:#1a211d;--card:#1a211d;--ink:#eef2ec;--mut:#9aa79d;--line:#2a332e;--deep:#0d2f2b;--deep2:#17524b;--pri:#7fc4b2;--accent:#e8a04c;--acc:#e8a04c;--accent-soft:#3a2c1c;--sage:#24382c;--shadow:0 10px 28px rgba(0,0,0,.35)}}
+@media(prefers-color-scheme:dark){:root:not([data-t]){--bg:#101613;--surface:#1a211d;--card:#1a211d;--ink:#eef2ec;--mut:#9aa79d;--line:#2a332e;--deep:#0d2f2b;--deep2:#17524b;--pri:#7fc4b2;--accent:#e8a04c;--acc:#e8a04c;--accent-soft:#3a2c1c;--sage:#24382c;--shadow:0 10px 28px rgba(0,0,0,.35)}}
+:root[data-t=dark]{--bg:#101613;--surface:#1a211d;--card:#1a211d;--ink:#eef2ec;--mut:#9aa79d;--line:#2a332e;--deep:#0d2f2b;--deep2:#17524b;--pri:#7fc4b2;--accent:#e8a04c;--acc:#e8a04c;--accent-soft:#3a2c1c;--sage:#24382c;--shadow:0 10px 28px rgba(0,0,0,.35)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;padding:0 0 calc(86px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);padding:calc(10px + env(safe-area-inset-top)) 18px 8px;display:flex;align-items:center;gap:10px;max-width:640px;margin:auto}
@@ -19,7 +21,8 @@ header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92
 header .tt{flex:1;min-width:0}header h1{font-size:17px;margin:0;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .tt span{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header button{border:1px solid var(--line);background:var(--surface);color:var(--deep);border-radius:99px;padding:8px 12px;font-size:13.5px;font-weight:600;cursor:pointer}
-@media(prefers-color-scheme:dark){header button{color:var(--ink)}}
+@media(prefers-color-scheme:dark){:root:not([data-t]) header button{color:var(--ink)}}
+:root[data-t=dark] header button{color:var(--ink)}
 #bk{width:40px;height:40px;padding:0;border-radius:50%;font-size:20px}
 main{padding:6px 18px 10px;max-width:640px;margin:auto;animation:in .28s ease}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -27,13 +30,15 @@ main{padding:6px 18px 10px;max-width:640px;margin:auto;animation:in .28s ease}
 .card h3{margin:0 0 4px;font-size:16px}.mut{color:var(--mut);font-size:13px}
 .tag{display:inline-block;background:var(--accent-soft);color:#9a5320;font-weight:700;border-radius:99px;padding:2px 8px;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;margin:2px 3px 0 0}
 .tag.green{background:var(--sage);color:#2e5b45}
-@media(prefers-color-scheme:dark){.tag{color:#eec27f}.tag.green{color:#a8d3b8}}
+@media(prefers-color-scheme:dark){:root:not([data-t]) .tag{color:#eec27f}:root:not([data-t]) .tag.green{color:#a8d3b8}}
+:root[data-t=dark] .tag{color:#eec27f}:root[data-t=dark] .tag.green{color:#a8d3b8}
 .tabs{display:flex;gap:6px;margin:0 0 12px;background:var(--surface);border-radius:99px;padding:5px;box-shadow:var(--shadow)}
 .tabs button{flex:1;padding:9px;border-radius:99px;border:0;background:none;color:var(--mut);font:inherit;font-size:14.5px;font-weight:600;cursor:pointer}
 .tabs .on{background:var(--deep);color:#f7efe0}
 .btn{display:inline-block;background:var(--deep);color:#f7efe0;border:0;border-radius:99px;padding:10px 16px;font:inherit;font-size:14.5px;font-weight:600;text-decoration:none;margin:4px 6px 0 0;cursor:pointer}
 .btn.s{background:var(--surface);color:var(--deep);border:1px solid var(--line)}
-@media(prefers-color-scheme:dark){.btn.s{color:var(--ink)}}
+@media(prefers-color-scheme:dark){:root:not([data-t]) .btn.s{color:var(--ink)}}
+:root[data-t=dark] .btn.s{color:var(--ink)}
 .btn.d{background:var(--err);color:#fff}
 input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;margin:4px 0 12px}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
@@ -60,7 +65,8 @@ h2.sec{display:block;font-size:17px;letter-spacing:-.02em;margin:22px 2px 10px}
 .opera.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:14px;background:linear-gradient(120deg,var(--deep),var(--deep2));color:#f7efe0}
 .opera.wide .sub{color:#bcd2c8}.opera.wide .ava{background:rgba(255,255,255,.14);color:#f3e3c2}
 .note{background:var(--accent-soft);border:1px dashed #e3b48c;color:#7c4a22;border-radius:16px;padding:11px 14px;font-size:13px}
-@media(prefers-color-scheme:dark){.note{color:#eec27f}}
+@media(prefers-color-scheme:dark){:root:not([data-t]) .note{color:#eec27f}}
+:root[data-t=dark] .note{color:#eec27f}
 .hero{background:linear-gradient(140deg,var(--deep) 0%,var(--deep2) 62%,#1d6a5c 100%);color:#f7efe0;border-radius:28px;padding:20px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
 .hero:after{content:"";position:absolute;right:-46px;top:-46px;width:170px;height:170px;border-radius:50%;border:26px solid rgba(243,227,194,.13)}
 .hero .kick{font-size:11.5px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#eec27f}
@@ -81,7 +87,8 @@ h2.sec{display:block;font-size:17px;letter-spacing:-.02em;margin:22px 2px 10px}
 .item p{margin:4px 0 0;color:var(--mut);font-size:13.5px;white-space:pre-wrap}
 .datebox{flex:0 0 54px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:8px 0 7px;align-self:flex-start}
 .datebox b{font-size:21px;line-height:1;color:var(--deep);display:block}
-@media(prefers-color-scheme:dark){.datebox b{color:var(--ink)}}
+@media(prefers-color-scheme:dark){:root:not([data-t]) .datebox b{color:var(--ink)}}
+:root[data-t=dark] .datebox b{color:var(--ink)}
 .datebox span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-top:3px}
 .when{display:flex;gap:12px;margin-top:7px;font-size:12.5px;color:var(--mut);flex-wrap:wrap}
 details.item{display:block}details.item summary{cursor:pointer;font-weight:600;list-style:none;display:flex;gap:13px;align-items:center}
@@ -92,14 +99,15 @@ details.item p{white-space:pre-wrap;margin:10px 0 0;color:var(--ink)}
 .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:9px 10px calc(10px + env(safe-area-inset-bottom));max-width:640px;margin:auto}
 .bottomnav button{border:0;background:none;cursor:pointer;font:inherit;color:#8a938a;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0 2px;border-radius:16px}
 .bottomnav svg{width:23px;height:23px}.bottomnav button.on{color:var(--deep)}
-@media(prefers-color-scheme:dark){.bottomnav button.on{color:#7fc4b2}}
+@media(prefers-color-scheme:dark){:root:not([data-t]) .bottomnav button.on{color:#7fc4b2}}
+:root[data-t=dark] .bottomnav button.on{color:#7fc4b2}
 .bottomnav .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:0}
 .bottomnav button.on .dot{opacity:1}
 .hidden{display:none!important}
 </style></head><body>
-<header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
+<header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="tm" title="Tema" aria-label="Tema">◐</button><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 13</footer>
+<footer>CxAdGeM_Fp · Mk 14</footer>
 <nav class="bottomnav hidden" id="bnav">
  <button data-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>Avvisi<span class="dot"></span></button>
  <button data-tab="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventi<span class="dot"></span></button>
@@ -121,6 +129,10 @@ const safeUrl=u=>/^https?:\/\//i.test(u)?u:"";
 let FEED=null;
 let S={opere:[],avvisi:[],eventi:[],preghiere:[],user:null,pin:"",view:"home",cur:null,tab:"avvisi",past:false};
 const LS={g(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function setTema(v){const r=document.documentElement;if(v==="dark"||v==="light")r.dataset.t=v;else delete r.dataset.t;LS.s("tema",v||null);
+ $("#tm").textContent=v==="dark"?"☾":v==="light"?"☀":"◐"}
+$("#tm").onclick=()=>{const c=LS.g("tema");const n=!c?"dark":c==="dark"?"light":null;setTema(n);toast("Tema: "+(n==="dark"?"scuro":n==="light"?"chiaro":"automatico, come il telefono"))};
+setTema(LS.g("tema"));
 const params=new URLSearchParams(location.search||"");
 if(params.get("opera"))LS.s("myop",params.get("opera"));
 S.cur=LS.g("myop");
