@@ -2,7 +2,7 @@
 
 Avvisi, eventi e preghiere per ogni opera della Famiglia del Cuore Immacolato di Maria, con il libretto "Francesco e Giacinta, pregate con me".
 
-Versione: **Mk 18** (emblemi delle singole opere senza la scritta con il nome nelle tessere di scelta opera — Fatima esclusa: la scritta è dentro il cuore del logo; emblema generale FCIM Mk 17 al posto della G, loghi Mk 16, testi dai siti Mk 15, grafica app Mk 13). I loghi sono in `docs/loghi.js` come immagini incorporate, così funzionano anche senza rete.
+Versione: **Mk 19** (emblemi anche nei cerchi degli avvisi e dei testi dai siti, emblema generale in alto al posto della F e emblema dell'opera nella casella verde; Mk 18 emblemi senza scritta nelle tessere — Fatima esclusa: la scritta è dentro il cuore del logo; Mk 17 emblema generale al posto della G, Mk 16 loghi, Mk 15 testi dai siti, Mk 13 grafica app). I loghi sono in `docs/loghi.js` come immagini incorporate, così funzionano anche senza rete.
 
 - `docs/` l'app (pagina web), pubblicata con GitHub Pages: si aggiorna senza reinstallare. Su iPhone si usa da Safari con "Aggiungi alla schermata Home".
 - `app/` guscio Android (WebView) che apre la pagina di `docs/`. Si ricompila solo se cambia il codice nativo.

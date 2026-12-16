@@ -17,7 +17,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;padding:0 0 calc(86px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);padding:calc(10px + env(safe-area-inset-top)) 18px 8px;display:flex;align-items:center;gap:10px;max-width:640px;margin:auto}
-.logo{width:40px;height:40px;flex:0 0 40px;border-radius:13px;background:linear-gradient(145deg,var(--deep2),var(--deep));color:#f3e3c2;display:grid;place-items:center;font-family:Georgia,serif;font-weight:700;font-size:19px;box-shadow:var(--shadow)}
+.logo{width:40px;height:40px;flex:0 0 40px;border-radius:13px;background:linear-gradient(145deg,var(--deep2),var(--deep));color:#f3e3c2;display:grid;place-items:center;font-family:Georgia,serif;font-weight:700;font-size:19px;box-shadow:var(--shadow);overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:contain;background:#fff;padding:2px;box-sizing:border-box;display:block}
 header .tt{flex:1;min-width:0}header h1{font-size:17px;margin:0;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .tt span{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header button{border:1px solid var(--line);background:var(--surface);color:var(--deep);border-radius:99px;padding:8px 12px;font-size:13.5px;font-weight:600;cursor:pointer}
@@ -79,6 +80,9 @@ h2.sec{display:block;font-size:17px;letter-spacing:-.02em;margin:22px 2px 10px}
 .hero h2{font-family:Georgia,serif;font-size:29px;margin:6px 0 4px;font-weight:600}
 .hero p{margin:0;color:#c4d8cd;font-size:13.5px;max-width:280px}
 .hero .row{display:flex;gap:8px;margin-top:16px;position:relative;z-index:1;flex-wrap:wrap}
+.hero.has-ava{padding-right:106px}.hero.has-ava .row{margin-right:-86px}
+.hero-ava{position:absolute;right:16px;top:16px;width:74px;height:74px;border-radius:20px;background:#fff;border:1px solid rgba(255,255,255,.35);padding:6px;box-sizing:border-box;display:grid;place-items:center;z-index:1;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.hero-ava img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .pill{border:0;cursor:pointer;font:inherit;font-size:13.5px;font-weight:600;border-radius:99px;padding:9px 15px;background:#f3e3c2;color:var(--deep);text-decoration:none}
 .pill.ghost{background:rgba(255,255,255,.14);color:#f7efe0}
 .quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 4px}
@@ -120,9 +124,9 @@ details.item.fi summary{align-items:flex-start}
 .fi .when{display:flex;gap:12px;font-size:12.5px;color:var(--mut);flex-wrap:wrap;margin-top:3px}
 .hidden{display:none!important}
 </style></head><body>
-<header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="tm" title="Tema" aria-label="Tema">◐</button><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
+<header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo" id="hlogo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="tm" title="Tema" aria-label="Tema">◐</button><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 18</footer>
+<footer>CxAdGeM_Fp · Mk 19</footer>
 <nav class="bottomnav hidden" id="bnav">
  <button data-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>Avvisi<span class="dot"></span></button>
  <button data-tab="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventi<span class="dot"></span></button>
@@ -185,6 +189,10 @@ const isResp=id=>S.user&&(isCr()||S.user.opera===id);
 const OPCOL={birgi:"#17524b",montignoso:"#8a5a2b",villatroili:"#5b4385",ostuni:"#b85c22",forli:"#2e6b7a",fatima:"#a03d4e",aracaju:"#3f6b35"};
 const opShort=n=>String(n||"").replace("Opera ","");
 const opInit=n=>opShort(n).charAt(0).toUpperCase()||"F";
+const opLogo=id=>(typeof OPLOGO!=="undefined"&&OPLOGO[id])?OPLOGO[id]:"";
+function opAva(id,nome){const src=opLogo(id);if(src)return'<span class="ava logo"><img src="'+src+'" alt="Logo '+esc(nome||id)+'"></span>';
+ return'<span class="ava" style="background:'+(id==="generale"?"#d06a2d":(OPCOL[id]||"#17524b"))+'">'+(id==="generale"?"G":esc(opInit(nome)))+'</span>'}
+if(opLogo("generale"))$("#hlogo").innerHTML='<img src="'+opLogo("generale")+'" alt="Logo Famiglia del Cuore Immacolato di Maria">';
 function tags(it,full){if(isGen(it))return'<span class="tag">Generale</span>';if(!full)return"";return opList(it.opere).map(i=>'<span class="tag green">'+esc(opShort((opById(i)||{}).nome||i))+'</span>').join("")}
 function dateBox(d){if(!d)return"";const x=new Date(d+"T00:00");if(isNaN(x))return'<span class="datebox"><b>·</b><span>'+esc(d)+'</span></span>';return'<span class="datebox"><b>'+x.getDate()+'</b><span>'+x.toLocaleDateString("it-IT",{month:"short"}).replace(".","")+'</span></span>'}
 const fdate=d=>{if(!d)return"";const x=new Date(d+"T00:00");return isNaN(x)?esc(d):x.toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short"})};
@@ -215,7 +223,7 @@ function items(list,kind,full){if(!list.length)return'<div class="empty">Niente 
     '<span class="when">'+(i.ora?'<span>◷ '+esc(i.ora)+'</span>':'')+(i.luogo?'<span>⌖ '+esc(i.luogo)+'</span>':'')+'</span>'+
     (i.testo?'<p>'+esc(i.testo)+'</p>':'')+ed+'</span></div>';
    const gen=isGen(i),oid=opList(i.opere)[0],on=(opById(oid)||{}).nome||"";
-   return'<div class="item">'+((gen&&typeof OPLOGO!=="undefined"&&OPLOGO.generale)?'<span class="ava logo"><img src="'+OPLOGO.generale+'" alt="Logo Famiglia del Cuore Immacolato di Maria"></span>':'<span class="ava" style="background:'+(gen?"#d06a2d":(OPCOL[oid]||"#17524b"))+'">'+(gen?"G":esc(opInit(on)))+'</span>')+'<span class="bd"><span class="meta">'+tags(i,full||gen)+'</span><b class="ttl">'+esc(i.titolo)+'</b>'+
+   return'<div class="item">'+opAva(gen?"generale":oid,gen?"Famiglia del Cuore Immacolato di Maria":opShort(on))+'<span class="bd"><span class="meta">'+tags(i,full||gen)+'</span><b class="ttl">'+esc(i.titolo)+'</b>'+
     (i.testo?'<p>'+esc(i.testo)+'</p>':'')+ed+'</span></div>'}).join("")}
 
 /* ---- testi dai siti: elenco, archivio, salvati ---- */
@@ -225,7 +233,7 @@ function feedItems(k,site){if(!FEED)return[];const t=today();let l=FEED.items.fi
   return l}
 function findFi(u){return(FEED&&FEED.items.find(i=>i.url===u))||(LS.g("salvati")||{})[u]||((LS.g("tolti")||{})[u]||{}).it}
 function fItem(i,gone){const sv=!!(LS.g("salvati")||{})[i.url],t=today(),d=(i.date||[]).find(x=>x>=t)||(i.date||[])[0],ev=i.kind==="eventi";
-  const lead=ev?dateBox(d):((i.site==="fcim"&&typeof OPLOGO!=="undefined"&&OPLOGO.generale)?'<span class="ava logo"><img src="'+OPLOGO.generale+'" alt="Logo Famiglia del Cuore Immacolato di Maria"></span>':'<span class="ava" style="background:'+(i.site==="fcim"?"#d06a2d":(OPCOL[i.site]||"#17524b"))+'">'+(i.site==="fcim"?"G":esc(opInit(nmSito(i.site))))+'</span>');
+  const lead=ev?dateBox(d):opAva(i.site==="fcim"?"generale":i.site,i.site==="fcim"?"Famiglia del Cuore Immacolato di Maria":nmSito(i.site));
   const paras=String(i.corpo||i.testo||"").split("\n").map(p=>'<p>'+esc(p)+'</p>').join("");
   const when=(i.ora?'<span>◷ '+esc(i.ora)+'</span>':'')+(i.luogo?'<span>⌖ '+esc(i.luogo)+'</span>':'');
   return'<details class="item fi">'+'<summary>'+lead+'<span class="bd"><span class="meta"><span class="tag green">'+esc(nmSito(i.site))+'</span>'+(i.pub&&!ev?'<span>'+esc(fdate(i.pub))+'</span>':'')+(gone?'<span class="tag">tolto dal sito</span>':'')+(sv?'<span class="tag">★ salvato</span>':'')+'</span><b class="ttl">'+esc(i.titolo)+'</b>'+(when?'<span class="when">'+when+'</span>':'')+'<span class="pv">'+esc(i.sub||i.testo||"")+'</span></span><span class="chev">›</span></summary>'+
@@ -253,7 +261,7 @@ function mine(){return LS.g("mie")||[]}
 function home(m){const all=S.cur==="*",o=opById(S.cur);$("#ttl").textContent=all?"Tutte le opere":(o?o.nome:"Opere FCIM");
   const k=S.tab;let h="";
   if(k==="avvisi"){
-   h+='<div class="hero"><div class="kick">La tua opera</div><h2>'+esc(all?"Tutte le opere":opShort(o?o.nome:""))+'</h2><p>Avvisi, appuntamenti e preghiere, sempre a portata di mano.</p><div class="row"><button class="pill" onclick="S.tab=\'eventi\';render();window.scrollTo(0,0)">Prossimi eventi</button>'+
+   const hsrc=opLogo(all?"generale":(o?o.id:""));h+='<div class="hero'+(hsrc?" has-ava":"")+'">'+(hsrc?'<span class="hero-ava"><img src="'+hsrc+'" alt="Logo '+esc(all?"Famiglia del Cuore Immacolato di Maria":opShort(o?o.nome:""))+'"></span>':"")+'<div class="kick">La tua opera</div><h2>'+esc(all?"Tutte le opere":opShort(o?o.nome:""))+'</h2><p>Avvisi, appuntamenti e preghiere, sempre a portata di mano.</p><div class="row"><button class="pill" onclick="S.tab=\'eventi\';render();window.scrollTo(0,0)">Prossimi eventi</button>'+
     (o&&safeUrl(o.sito)?'<a class="pill ghost" href="'+esc(o.sito)+'" target="_blank" rel="noopener">Sito dell\'opera</a>':'')+
     (o&&o.mail?'<a class="pill ghost" href="mailto:'+esc(o.mail)+'">Scrivi</a>':'')+
     '<button class="pill ghost" onclick="S.cur=null;LS.s(\'myop\',null);S.view=\'choose\';render()">Cambia opera</button></div></div>';
