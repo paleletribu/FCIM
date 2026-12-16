@@ -1,6 +1,18 @@
 {
-"aggiornato": "2026-12-15T17:01Z",
+"aggiornato": "2026-12-16T08:41Z",
 "items": [
+{
+"site": "fcim",
+"kind": "avvisi",
+"id": 4106,
+"titolo": "I giorno della NOVENA DI NATALE",
+"url": "https://fcim.it/sussidi-e-riflessioni/i-giorno-della-novena-di-natale-4106",
+"img": "https://www.fcim.it/cms/sw_images/news/NOVENANATALE6534.jpg",
+"testo": "di P. Abram Simpatia icms\r\nIl tema di quest’anno per la Novena in preparazione al Natale, ha come titolo: “Il Natale con gli occhi del Presepe”. Uno sguardo che parte da diverse angolazioni e contempla la scena del Presepe. In...",
+"date": [],
+"luogo": "",
+"ora": ""
+},
 {
 "site": "fcim",
 "kind": "avvisi",
@@ -105,18 +117,6 @@
 "url": "https://fcim.it/sussidi-e-riflessioni/novena-in-preparazione-all_immacolata-4084",
 "img": "https://www.fcim.it/cms/sw_images/news/Immacolata6488.jpg",
 "testo": "Santa Maria, piena della presenza di Dio, che durante la tua vita terrena hai obbedito umilmente alla volontà del Padre e ci hai dato esempio di semplicità, ti supplichiamo di continuare a camminare con noi, e che...",
-"date": [],
-"luogo": "",
-"ora": ""
-},
-{
-"site": "fcim",
-"kind": "avvisi",
-"id": 4083,
-"titolo": "NOVENA IN PREPARAZIONE ALL'IMMACOLATA",
-"url": "https://fcim.it/sussidi-e-riflessioni/novena-in-preparazione-all_immacolata-4083",
-"img": "https://www.fcim.it/cms/sw_images/news/Immacolata6487.jpg",
-"testo": "Il",
 "date": [],
 "luogo": "",
 "ora": ""
@@ -742,7 +742,6 @@
 "img": "https://www.fcim.it/cms/sw_images/news/Campo1920x800px26526.png",
 "testo": "Para mais INFO e para confirmar a tua presença\r\nNúmero WHatsapp: \r\nPadre Luigi +351 249533531",
 "date": [
-"2026-12-13",
 "2026-12-20"
 ],
 "luogo": "",
@@ -757,7 +756,6 @@
 "img": "https://www.fcim.it/cms/sw_images/news/Campo1920x800px116524.png",
 "testo": "Para mais INFO e para confirmar a tua presença\r\nNúmeros WHatsapp: \r\nIrmã Benedetta: +351 917315722\r\nIrmã Paola: +351 964160144\r\nIrmã Faustina: +351 924363046\r\n \r\nInscrições...",
 "date": [
-"2026-12-13",
 "2026-12-20"
 ],
 "luogo": "",
@@ -773,7 +771,6 @@
 "testo": "Solenidade da Imaculada Conceição com a FCIM",
 "date": [
 "2026-12-08",
-"2026-12-13",
 "2026-12-20"
 ],
 "luogo": "",
@@ -785,11 +782,9 @@
 "id": 4032,
 "titolo": "Retiro para Famílias",
 "url": "https://www.operafatima.pt/attivita-ed-eventi/retiro-para-familias-4032",
-"img": "https://www.fcim.it/cms/sw_images/news/Casadosservos4116473.png",
-"testo": "Programa Adultos\r\n9.45 Acolhimento\r\n10.00 Meditação\r\nAdoração pessoal - confissões\r\n13.00 Almoço partilhado\r\n15.00 Partilha\r\n16.00 Terço\r\n16.30 Santa Missa\r\nPrograma...",
+"img": "https://www.fcim.it/cms/sw_images/news/Casadosservos426533.png",
+"testo": "Eis o programa\r\n \r\n10.00 horas Encontro  PONTUAL\r\n \r\n10.30 horas Meditação (p. Luigi icms)\r\n11.30 horas Exposiçaõ Santissimo e oração Pessoal\r\n(estão 4 sacerdotes...",
 "date": [
-"2026-11-29",
-"2026-12-13",
 "2026-12-20"
 ],
 "luogo": "",
@@ -805,7 +800,6 @@
 "testo": "9.30 Acolhimento\r\n10.00 Catequese, Adoração Eucarística e confissões\r\n12.15 Partilha\r\n13.00 Almoço (cada um traz a  sua comida)14.00-15.30 Atividades16.30 Terço\r\n17.00 Santa Missa",
 "date": [
 "2026-11-14",
-"2026-12-13",
 "2026-12-20"
 ],
 "luogo": "",
@@ -820,7 +814,6 @@
 "img": "https://www.fcim.it/cms/sw_images/news/bannertemascatequeses26271920x8006369.jpg",
 "testo": "CATEQUESES FCIM 2026-27\r\n \r\n“ A Família do Coração Imaculado de Maria terá um particular cuidado na formação dos associados, para que cada um, segundo as capacidades, os talentos, a idade e as...",
 "date": [
-"2026-12-13",
 "2026-12-20"
 ],
 "luogo": "",
@@ -835,7 +828,6 @@
 "img": "https://www.fcim.it/cms/sw_images/news/DJI202607051119470011D16236.jpg",
 "testo": "de Luís Aranha\r\nE que semana que se teve outra vez. Parece difícil misturar uma semana bem passada de oração com jogos e diversões, mas nos Servos isso é tendência, nos últimos campos em...",
 "date": [
-"2026-12-13",
 "2026-12-20"
 ],
 "luogo": "",
@@ -850,7 +842,6 @@
 "img": "https://www.fcim.it/cms/sw_images/news/P11443976230.jpg",
 "testo": "Depois do campo de férias das raparigas, que já partilhámos através do belíssimo artigo da Sara Jacinto, que vos convidamos a ler (aqui), partilhamos agora as fotos de alguns dos inúmeros momentos...",
 "date": [
-"2026-12-13",
 "2026-12-20"
 ],
 "luogo": "",
@@ -865,7 +856,6 @@
 "img": "https://www.fcim.it/cms/sw_images/news/Untitleddesign16057.png",
 "testo": "🔝🔝 Caríssimos amigos também este ano a FCIM tem um desafio para vocês: a peregrinação a pé Nazaré -Fatima!!! É uma forte experiência de oração, de...",
 "date": [
-"2026-12-13",
 "2026-12-20"
 ],
 "luogo": "",
@@ -880,9 +870,20 @@
 "img": "https://www.fcim.it/cms/sw_images/news/bannersitecongressojovens2026FCIM1920X8005980.jpg",
 "testo": "EIS FINALMENTE O NOSSO\r\nIV CONGRESSO JOVENS FCIM       FÁTIMA, a resposta do Céu aos males deste tempo! \r\nEste ano decidimos aprofundar algo que está muito próximo de...",
 "date": [
-"2026-12-13",
 "2026-12-20"
 ],
+"luogo": "",
+"ora": ""
+},
+{
+"site": "fatima",
+"kind": "avvisi",
+"id": 4105,
+"titolo": "Novena de Natal",
+"url": "https://www.operafatima.pt/opera/novena-de-natal-4105",
+"img": "https://www.fcim.it/cms/sw_images/news/NovenaNatal1920x8006532.jpg",
+"testo": "PROGRAMA\r\nTODOS OS DIAS:18h - Adoração Eucarística seguida de Vésperas e Novena19h - Santa Missa⚠️Datas Especiais⚠️Dia 17 - A novena será celebrada na Santa Missa das 21h, seguida de Adoração...",
+"date": [],
 "luogo": "",
 "ora": ""
 },
@@ -978,18 +979,6 @@
 "url": "https://www.operafatima.pt/comento-ao-evangelho/xxxiii-domingo-do-tempo-comum-15-novembro-2026-ano-a-4058",
 "img": "https://www.fcim.it/cms/sw_images/news/k6438.jpg",
 "testo": "«Foste fiel em coisas pequenas:\r\nvem tomar parte na alegria do teu senhor»\r\n \r\n EVANGELHO – Mateus 25,14-30 \r\nNaquele tempo, disse Jesus aos seus discípulos a seguinte parábola: «Um homem, ao...",
-"date": [],
-"luogo": "",
-"ora": ""
-},
-{
-"site": "fatima",
-"kind": "avvisi",
-"id": 4055,
-"titolo": "Novo teatro FCIM: SÃO FRANCISCO DE ASSIS",
-"url": "https://www.operafatima.pt/fcim/novo-teatro-fcim-so-francisco-de-assis-4055",
-"img": "https://www.fcim.it/cms/sw_images/news/8A6A632716431.jpg",
-"testo": "de Boaventura Carlos\r\n \r\nEste ano, a Família do Coração Imaculado de Maria decidiu fazer uma viagem ao passado e voltar a representar a vida do santo com quem teve início esta tradição do Dia de...",
 "date": [],
 "luogo": "",
 "ora": ""
