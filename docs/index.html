@@ -103,11 +103,20 @@ details.item p{white-space:pre-wrap;margin:10px 0 0;color:var(--ink)}
 :root[data-t=dark] .bottomnav button.on{color:#7fc4b2}
 .bottomnav .dot{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:0}
 .bottomnav button.on .dot{opacity:1}
+
+.fi summary .pv{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut);font-size:13.5px;margin-top:4px;white-space:normal}
+.fi[open] summary .pv{display:none}
+.fi summary .bd{flex:1;min-width:0;display:block}.fi summary .meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin-bottom:3px}
+.fi summary .ava{flex:0 0 44px;width:44px;height:44px;border-radius:50%;align-self:flex-start}.fi summary .datebox{align-self:flex-start}
+details.item.fi summary{align-items:flex-start}
+.fi .corpo{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.fi .corpo p{margin:0 0 9px;color:var(--ink);font-size:15px;line-height:1.5;white-space:normal}
+.fi .corpo p.subt{font-weight:700;color:var(--mut)}.fi .corpo img{display:block;max-width:100%;border-radius:14px;margin:6px 0 10px}
+.fi .when{display:flex;gap:12px;font-size:12.5px;color:var(--mut);flex-wrap:wrap;margin-top:3px}
 .hidden{display:none!important}
 </style></head><body>
 <header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="tm" title="Tema" aria-label="Tema">◐</button><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 14</footer>
+<footer>CxAdGeM_Fp · Mk 15</footer>
 <nav class="bottomnav hidden" id="bnav">
  <button data-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>Avvisi<span class="dot"></span></button>
  <button data-tab="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventi<span class="dot"></span></button>
@@ -185,7 +194,7 @@ function render(){
   const nav=$("#bnav");nav.classList.toggle("hidden",S.view!=="home");
   nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.tab===S.tab));
   $("#sub").textContent=S.view==="choose"?"Famiglia del Cuore Immacolato di Maria":S.view==="home"?({avvisi:"Avvisi ed eventi della tua opera",eventi:"Prossimi appuntamenti",preghiere:"Dell'opera e le tue, sul telefono"})[S.tab]:"Opere FCIM";
-  ({home:home,choose:chooseV,form:formV,login:loginV,manage:manageV})[S.view](m)}
+  ({home:home,choose:chooseV,form:formV,login:loginV,manage:manageV,salvati:salvatiV})[S.view](m)}
 function chooseV(m){$("#ttl").textContent="Opere FCIM";
   m.innerHTML='<div class="hello"><div class="kick">Benvenuto</div><h2>Qual è la<br>tua opera?</h2><p>Sceglila una volta: vedrai i suoi avvisi, gli eventi e le preghiere, più quelli generali della Famiglia.</p></div><div class="grid">'+
   S.opere.map(o=>'<button class="opera" onclick="pick(\''+esc(o.id)+'\')"><span class="ava" style="background:'+(OPCOL[o.id]||"#17524b")+'">'+esc(opInit(o.nome))+'</span><span><b>'+esc(opShort(o.nome))+'</b><span class="sub">Opera FCIM <i>›</i></span></span></button>').join("")+
@@ -201,12 +210,38 @@ function items(list,kind,full){if(!list.length)return'<div class="empty">Niente 
    const gen=isGen(i),oid=opList(i.opere)[0],on=(opById(oid)||{}).nome||"";
    return'<div class="item"><span class="ava" style="background:'+(gen?"#d06a2d":(OPCOL[oid]||"#17524b"))+'">'+(gen?"G":esc(opInit(on)))+'</span><span class="bd"><span class="meta">'+tags(i,full||gen)+'</span><b class="ttl">'+esc(i.titolo)+'</b>'+
     (i.testo?'<p>'+esc(i.testo)+'</p>':'')+ed+'</span></div>'}).join("")}
-function feedH(k,o){if(!FEED)return"";const t=today(),ok=i=>i.kind===k&&(S.cur==="*"||i.site==="fcim"||i.site===S.cur);
-  let l=FEED.items.filter(ok);if(k==="eventi"){l=l.filter(i=>!i.date.length||i.date.some(d=>d>=t));l.sort((a,b)=>((a.date.find(d=>d>=t)||"9")>(b.date.find(d=>d>=t)||"9"))?1:-1)}else l.sort((a,b)=>b.id-a.id);
-  if(!l.length)return"";const nm=x=>x==="fcim"?"fcim.it":((S.opere.find(q=>q.id===x)||{}).nome||x);
-  return'<div class="sec"><h3>Dai siti</h3><span>'+(k==="eventi"?"eventi":"avvisi e notizie")+'</span></div>'+l.slice(0,15).map(i=>{const d=i.date.find(x=>x>=t);
-   if(k==="eventi")return'<a class="item" href="'+esc(i.url)+'" target="_blank" rel="noopener">'+dateBox(d)+'<span class="bd"><b class="ttl">'+esc(i.titolo)+'</b><span class="meta"><span class="tag green">'+esc(nm(i.site))+'</span></span><span class="when">'+(i.ora?'<span>◷ '+esc(i.ora)+'</span>':'')+(i.luogo?'<span>⌖ '+esc(i.luogo)+'</span>':'')+'</span>'+(i.testo?'<p>'+esc(i.testo)+'</p>':'')+'</span><span class="chev">›</span></a>';
-   return'<a class="item" href="'+esc(i.url)+'" target="_blank" rel="noopener"><span class="ava" style="background:#17524b">'+esc(opInit(nm(i.site)))+'</span><span class="bd"><span class="meta"><span class="tag green">'+esc(nm(i.site))+'</span></span><b class="ttl">'+esc(i.titolo)+'</b>'+(i.luogo?'<span class="when"><span>⌖ '+esc(i.luogo)+'</span></span>':'')+(i.testo?'<p>'+esc(i.testo)+'</p>':'')+'</span><span class="chev">›</span></a>'}).join("")}
+
+/* ---- testi dai siti: elenco, archivio, salvati ---- */
+const nmSito=x=>x==="fcim"?"Famiglia":opShort((S.opere.find(q=>q.id===x)||{}).nome||x);
+function feedItems(k,site){if(!FEED)return[];const t=today();let l=FEED.items.filter(i=>i.kind===k&&i.site===site);
+  if(k==="eventi"){const old=new Date(Date.now()-180*864e5).toISOString().slice(0,10);l=l.filter(i=>i.date.length?i.date.some(d=>d>=t):!(i.pub&&i.pub<old));const f=i=>i.date.find(d=>d>=t)||"9";l.sort((a,b)=>f(a)>f(b)?1:f(a)<f(b)?-1:0)}else l.sort((a,b)=>(b.pub||"").localeCompare(a.pub||"")||b.id-a.id);
+  return l}
+function findFi(u){return(FEED&&FEED.items.find(i=>i.url===u))||(LS.g("salvati")||{})[u]||((LS.g("tolti")||{})[u]||{}).it}
+function fItem(i,gone){const sv=!!(LS.g("salvati")||{})[i.url],t=today(),d=(i.date||[]).find(x=>x>=t)||(i.date||[])[0],ev=i.kind==="eventi";
+  const lead=ev?dateBox(d):'<span class="ava" style="background:'+(i.site==="fcim"?"#d06a2d":(OPCOL[i.site]||"#17524b"))+'">'+(i.site==="fcim"?"G":esc(opInit(nmSito(i.site))))+'</span>';
+  const paras=String(i.corpo||i.testo||"").split("\n").map(p=>'<p>'+esc(p)+'</p>').join("");
+  const when=(i.ora?'<span>◷ '+esc(i.ora)+'</span>':'')+(i.luogo?'<span>⌖ '+esc(i.luogo)+'</span>':'');
+  return'<details class="item fi">'+'<summary>'+lead+'<span class="bd"><span class="meta"><span class="tag green">'+esc(nmSito(i.site))+'</span>'+(i.pub&&!ev?'<span>'+esc(fdate(i.pub))+'</span>':'')+(gone?'<span class="tag">tolto dal sito</span>':'')+(sv?'<span class="tag">★ salvato</span>':'')+'</span><b class="ttl">'+esc(i.titolo)+'</b>'+(when?'<span class="when">'+when+'</span>':'')+'<span class="pv">'+esc(i.sub||i.testo||"")+'</span></span><span class="chev">›</span></summary>'+
+   '<div class="corpo">'+(i.sub?'<p class="subt">'+esc(i.sub)+'</p>':'')+paras+(i.img?'<img loading="lazy" src="'+esc(i.img)+'" alt="" onerror="this.remove()">':'')+
+   '<button class="btn s" data-u="'+esc(i.url)+'" onclick="toggleSave(this)">'+(sv?'★ Salvato (tocca per togliere)':'☆ Salva e tieni sempre')+'</button></div></details>'}
+function toggleSave(b){const u=b.dataset.u,sv=LS.g("salvati")||{};if(sv[u]){delete sv[u];b.textContent="☆ Salva e tieni sempre";toast("Tolto dai salvati")}else{const i=findFi(u);if(!i)return;sv[u]=i;b.textContent="★ Salvato (tocca per togliere)";toast("Salvato: resta sempre nell'app")}LS.s("salvati",sv)}
+function blk(k,loc,site){const fl=feedItems(k,site).map(i=>fItem(i)).join("");const lh=loc.length?items(loc,k):"";return(lh||fl)?lh+fl:'<div class="empty">Niente da mostrare</div>'}
+function archBlock(k){const gn=Object.values(LS.g("tolti")||{}).filter(x=>x.it.kind===k),ns=Object.keys(LS.g("salvati")||{}).length,N=Number(LS.g("giorni")||0);
+  let h=gn.length?'<div class="sec"><h3>Tolti dal sito</h3><span>'+(N?"tenuti "+N+" giorni":"")+'</span></div>'+gn.map(x=>fItem(x.it,true)).join(""):"";
+  return h+'<button class="qcard" style="margin-top:14px;width:100%" onclick="go(\'salvati\')"><b>★ Salvati e impostazioni</b><span>'+ns+' salvati · cosa fare dei testi tolti dal sito</span></button>'}
+function stamp(){if(!FEED||!FEED.aggiornato)return"";const d=new Date(FEED.aggiornato);return'<div class="mut" style="margin:6px 2px 0">Testi dai siti · aggiornati alle '+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+(isNaN(d)?"":" del "+d.toLocaleDateString("it-IT",{day:"numeric",month:"short"}))+'</div>'}
+function syncFeed(f){const cur={};f.items.forEach(i=>cur[i.url]=i);const old=LS.g("feed"),sv=LS.g("salvati")||{},gn=LS.g("tolti")||{},N=Number(LS.g("giorni")||0),t=today();
+  if(old&&old.items)old.items.forEach(i=>{if(!cur[i.url]&&!sv[i.url]&&N>0&&!gn[i.url])gn[i.url]={it:i,gone:t}});
+  Object.keys(cur).forEach(u=>{delete gn[u];if(sv[u])sv[u]=cur[u]});
+  Object.keys(gn).forEach(u=>{if(N<=0||(new Date(t)-new Date(gn[u].gone))/864e5>=N)delete gn[u]});
+  LS.s("salvati",sv);LS.s("tolti",gn);LS.s("feed",f)}
+function setGiorni(n){LS.s("giorni",n);if(!n)LS.s("tolti",{});render()}
+function salvatiV(m){$("#ttl").textContent="Salvati e impostazioni";const sv=Object.values(LS.g("salvati")||{}),N=Number(LS.g("giorni")||0),gn=Object.values(LS.g("tolti")||{});
+  const live=new Set((FEED?FEED.items:[]).map(i=>i.url));
+  m.innerHTML='<div class="sec"><h3>Salvati</h3><span>restano sempre qui</span></div>'+(sv.length?sv.map(i=>fItem(i,!live.has(i.url)&&!!FEED)).join(""):'<div class="note">Apri un avviso o un evento e tocca “☆ Salva e tieni sempre”: lo ritroverai qui anche se il sito lo toglie.</div>')+
+   '<div class="sec"><h3>Testi tolti dal sito</h3></div><div class="card"><b>Quando un testo viene tolto dal sito</b><div class="chips" style="margin-top:10px">'+[[0,"Cancella subito"],[3,"Tieni 3 giorni"],[7,"Tieni 7 giorni"],[30,"Tieni 30 giorni"]].map(x=>'<span class="chip '+(N===x[0]?"on":"")+'" onclick="setGiorni('+x[0]+')">'+x[1]+'</span>').join("")+'</div><p class="mut" style="margin:6px 0 0">I testi che salvi con ☆ non vengono mai cancellati.</p></div>'+
+   (gn.length?'<div class="sec"><h3>In attesa di cancellazione</h3></div>'+gn.map(x=>fItem(x.it,true)).join(""):"")}
+function loadFeed(){fetch("feed.json?"+Date.now()).then(r=>r.json()).then(f=>{if(!f||!f.items)return;const ch=!FEED||FEED.aggiornato!==f.aggiornato;FEED=f;syncFeed(f);LS.s("feedt",Date.now());if(ch&&(S.view==="home"||S.view==="salvati")&&!document.querySelector("details[open]"))render()}).catch(()=>{})}
 function mine(){return LS.g("mie")||[]}
 function home(m){const all=S.cur==="*",o=opById(S.cur);$("#ttl").textContent=all?"Tutte le opere":(o?o.nome:"Opere FCIM");
   const k=S.tab;let h="";
@@ -222,10 +257,13 @@ function home(m){const all=S.cur==="*",o=opById(S.cur);$("#ttl").textContent=all
   if(isCr())h+='<div style="margin-top:14px">'+S.opere.map(x=>'<span class="chip '+(S.cur===x.id?"on":"")+'" onclick="S.cur=\''+esc(x.id)+'\';LS.s(\'myop\',S.cur);render()">'+esc(opShort(x.nome))+'</span>').join("")+'<span class="chip '+(all?"on":"")+'" onclick="S.cur=\'*\';render()">Tutte</span></div>';
   if(isResp(S.cur)||(isCr()&&all))h+='<div style="margin:8px 0"><button class="btn" onclick="newItem()">+ Pubblica</button>'+(isCr()?'<button class="btn s" onclick="go(\'manage\')">Opere e link</button>':'')+'</div>';
   const L=S[k].filter(i=>forOp(i,S.cur));
-  if(all){h+='<div class="sec"><h3>'+({avvisi:"Avvisi",eventi:"Eventi",preghiere:"Preghiere"})[k]+'</h3></div>'+items(k==="eventi"?sortEv(L):sortAv(L),k,true)+(k!=="preghiere"?feedH(k,o):"")}
-  else if(k==="avvisi"){const g=sortAv(L.filter(isGen)),p=sortAv(L.filter(i=>!isGen(i)));h+='<div class="sec"><h3>Avvisi generali</h3></div>'+items(g,k)+'<div class="sec"><h3>Avvisi di '+esc(o?opShort(o.nome):"")+'</h3></div>'+items(p,k)+feedH(k,o)}
-  else if(k==="eventi"){let l=sortEv(L);if(!S.past)l=l.filter(i=>i.data>=today());h+='<div class="sec"><h3>'+(S.past?"Tutti gli eventi":"Prossimi")+'</h3></div>'+items(l,k)+'<div style="text-align:center"><button class="btn s" onclick="S.past=!S.past;render()">'+(S.past?"Solo prossimi":"Mostra anche passati")+'</button></div>'+feedH(k,o)}
-  else{h+='<div class="sec"><h3>Preghiere dell\'opera</h3></div>'+items(sortAv(L),k)+'<div class="sec"><h3>Le mie preghiere</h3><span>solo su questo telefono</span></div>'+mineH()}
+  if(k==="preghiere"){h+='<div class="sec"><h3>Preghiere'+(all?"":" dell'opera")+'</h3></div>'+items(sortAv(L),k,all)+'<div class="sec"><h3>Le mie preghiere</h3><span>solo su questo telefono</span></div>'+mineH()}
+  else{const ev=k==="eventi",nm=ev?"Eventi":"Avvisi";let loc=ev?sortEv(L):sortAv(L);if(ev&&!S.past)loc=loc.filter(i=>i.data>=today());
+   h+=stamp()+'<div class="sec"><h3>'+nm+' generali</h3></div>'+blk(k,loc.filter(isGen),"fcim");
+   const ops=all?S.opere:[o].filter(Boolean);
+   ops.forEach(x=>{h+='<div class="sec"><h3>'+nm+' di '+esc(opShort(x.nome))+'</h3></div>'+blk(k,loc.filter(i=>!isGen(i)&&forOp(i,x.id)),x.id)});
+   if(ev)h+='<div style="text-align:center;margin-top:6px"><button class="btn s" onclick="S.past=!S.past;render()">'+(S.past?"Solo prossimi":"Mostra anche passati")+'</button></div>';
+   h+=archBlock(k)}
   m.innerHTML=h}
 function mineH(){const l=mine();return(l.length?l.map((p,i)=>'<details class="item"><summary><span class="ava">✦</span><span class="bd"><b class="ttl">'+esc(p.titolo)+'</b></span><span class="chev">›</span></summary><p>'+esc(p.testo)+'</p><button class="btn d" onclick="delMine('+i+')">Elimina</button></details>').join(""):'<div class="note">Le preghiere che aggiungi restano solo su questo telefono.</div>')+'<div style="text-align:center"><button class="btn s" onclick="ED={kind:\'mia\',item:{titolo:\'\',testo:\'\'}};go(\'form\')">+ Aggiungi una mia preghiera</button></div>'}
 function delMine(i){if(!confirm("Eliminare?"))return;const l=mine();l.splice(i,1);LS.s("mie",l);render()}
@@ -281,6 +319,7 @@ addEventListener("popstate",e=>{const st=e.state&&e.state.v;
     if(st==="base"){if(S.view==="home"){history.back();setTimeout(()=>{try{window.OpereNative&&window.OpereNative.esci()}catch(e){}},200);return}S.view="home";history.pushState({v:"home"},"")}else S.view="home";render()});
 const au=LS.g("auth");if(au){S.user=au.user;S.pin=au.pin;if(au.user.ruolo==="responsabile"){S.cur=au.user.opera}}
 render();load().then(render);
-fetch("feed.json?"+Date.now()).then(r=>r.json()).then(f=>{FEED=f;render()}).catch(()=>{});
+FEED=LS.g("feed");if(FEED)render();loadFeed();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-(LS.g("feedt")||0)>3e5)loadFeed()});addEventListener("online",loadFeed);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>

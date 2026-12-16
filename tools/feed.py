@@ -125,7 +125,7 @@ def voce(sid, kind, gen, u, d, prev=None):
     m = re.search(r"-(\d{2,6})$", u)
     return {"site": sid, "kind": kind, "id": int(m.group(1)) if m else 0, "titolo": p["titolo"], "sub": p["sub"],
             "url": u, "img": img, "testo": (p["sub"] or corpo.replace("\n", " "))[:220], "corpo": corpo,
-            "pub": pub if not plain or kind != "eventi" else "", "date": date,
+            "pub": pub, "date": date,
             "luogo": ml.group(1).strip()[:120] if ml else "", "ora": mo.group(1).strip()[:40] if mo else ""}
 
 def main():
@@ -172,7 +172,9 @@ def main():
         return u, v            # senza titolo = pagina vuota = tolta
     with ThreadPoolExecutor(8) as ex: risultati = list(ex.map(lavora, list(cand)))
     out = [v for u, v in risultati if v]
-    out = [i for i in out if not (i["kind"] == "eventi" and i["date"] and max(i["date"]) < oggi)]
+    vecchio = (datetime.date.today() - datetime.timedelta(days=180)).isoformat()
+    out = [i for i in out if not (i["kind"] == "eventi" and i["date"] and max(i["date"]) < oggi)
+           and not (i["kind"] == "eventi" and not i["date"] and i.get("pub") and i["pub"] < vecchio)]
     # al massimo MAX_TENUTE per sito e tipo, le più recenti
     gruppi = {}
     for i in out: gruppi.setdefault((i["site"], i["kind"]), []).append(i)
