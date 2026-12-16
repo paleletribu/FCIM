@@ -1,5 +1,5 @@
 // Prima la rete (così arrivano gli aggiornamenti), senza rete la copia salvata
-const C = 'opere-mk12';
+const C = 'opere-mk13';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(['./', 'index.html'])));
   self.skipWaiting();

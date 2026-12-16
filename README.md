@@ -2,6 +2,8 @@
 
 Avvisi, eventi e preghiere per ogni opera della Famiglia del Cuore Immacolato di Maria, con il libretto "Francesco e Giacinta, pregate con me".
 
+Versione: **Mk 13** (nuova grafica app: scelta opera a tessere, navigazione inferiore, hero dell'opera).
+
 - `docs/` l'app (pagina web), pubblicata con GitHub Pages: si aggiorna senza reinstallare. Su iPhone si usa da Safari con "Aggiungi alla schermata Home".
 - `app/` guscio Android (WebView) che apre la pagina di `docs/`. Si ricompila solo se cambia il codice nativo.
 - `backend/Code.gs` script Google Apps Script con il foglio comune dei dati.
