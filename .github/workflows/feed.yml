@@ -1,7 +1,8 @@
 name: Feed siti
 on:
-  schedule: [{cron: '17 */3 * * *'}]
+  schedule: [{cron: '7,37 * * * *'}]
   workflow_dispatch:
+concurrency: feed
 permissions:
   contents: write
 jobs:
