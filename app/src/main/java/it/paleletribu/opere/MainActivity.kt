@@ -114,6 +114,50 @@ class MainActivity : ComponentActivity() {
             }.start()
         }
 
+        // Lettura di una pagina del modulo eventi (solo indirizzi del modulo 36 consentiti)
+        @JavascriptInterface
+        fun cmsGet(tag: String, rel: String) {
+            Thread {
+                try {
+                    if (!cmsRelOk(rel)) { cmsRis(tag, false, "Indirizzo non valido"); return@Thread }
+                    val (c, p) = cmsRichiesta(CMS + rel, null)
+                    val ok = c == 200 && !p.contains("type=\"password\"")
+                    cmsRis(tag, ok, if (ok) p else (if (c == 200) "Sessione scaduta: esci e rientra" else "Errore " + c))
+                } catch (e: Exception) { cmsRis(tag, false, "Non riesco a collegarmi al sito") }
+            }.start()
+        }
+
+        // Invio di un modulo del modulo eventi (nuovo evento mi=12 o modifica mi=13): coppie nome/valore in JSON
+        @JavascriptInterface
+        fun cmsPost(tag: String, rel: String, coppieJson: String) {
+            Thread {
+                try {
+                    if (!cmsRelOk(rel) || rel.contains("mi=11")) { cmsRis(tag, false, "Indirizzo non valido"); return@Thread }
+                    val arr = org.json.JSONArray(coppieJson)
+                    val conf = "----OpereBoundary" + System.currentTimeMillis()
+                    val out = java.io.ByteArrayOutputStream()
+                    for (i in 0 until arr.length()) {
+                        val kv = arr.getJSONArray(i)
+                        val h = "--" + conf + "\r\nContent-Disposition: form-data; name=\"" + kv.getString(0).replace("\"", "%22") + "\"\r\n\r\n"
+                        out.write(h.toByteArray(Charsets.UTF_8)); out.write(kv.getString(1).toByteArray(Charsets.UTF_8)); out.write("\r\n".toByteArray())
+                    }
+                    out.write(("--" + conf + "--\r\n").toByteArray())
+                    val c = URL(CMS + rel).openConnection() as HttpURLConnection
+                    c.connectTimeout = 20000; c.readTimeout = 40000; c.instanceFollowRedirects = false
+                    c.setRequestProperty("User-Agent", "Mozilla/5.0 (Android) Opere")
+                    c.setRequestProperty("Cookie", cmsCookie.entries.joinToString("; ") { it.key + "=" + it.value })
+                    c.setRequestProperty("Referer", CMS + rel)
+                    c.requestMethod = "POST"; c.doOutput = true
+                    c.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + conf)
+                    c.outputStream.use { it.write(out.toByteArray()) }
+                    val codice = c.responseCode
+                    val corpo = if (codice < 400 && codice !in 300..399) c.inputStream.bufferedReader().readText() else ""
+                    c.disconnect()
+                    cmsRis(tag, codice < 400, if (codice < 400) corpo else "Il sito ha risposto con errore " + codice)
+                } catch (e: Exception) { cmsRis(tag, false, "Non riesco a collegarmi al sito") }
+            }.start()
+        }
+
         // Elimina un evento (solo se l'app ha già chiesto conferma) e rilegge l'elenco
         @JavascriptInterface
         fun cmsElimina(id: String) {
@@ -133,6 +177,9 @@ class MainActivity : ComponentActivity() {
     // Cookie di sessione del sito, solo in memoria
     private val cmsCookie = LinkedHashMap<String, String>()
     private val CMS = "https://www.fcim.it/cms/"
+
+    private fun cmsRelOk(rel: String): Boolean =
+        Regex("^desk\\.php\\?m=36&mi=(11|12|13)(&idNews=[0-9]{1,9})?$").matches(rel)
 
     private fun cmsRis(tipo: String, ok: Boolean, dati: String) {
         val js = "window.cmsRis&&window.cmsRis(" + org.json.JSONObject.quote(tipo) + "," + ok + "," + org.json.JSONObject.quote(dati) + ")"
