@@ -41,6 +41,7 @@ main{padding:6px 18px 10px;max-width:640px;margin:auto;animation:in .28s ease}
 @media(prefers-color-scheme:dark){:root:not([data-t]) .btn.s{color:var(--ink)}}
 :root[data-t=dark] .btn.s{color:var(--ink)}
 .btn.d{background:var(--err);color:#fff}
+.fi summary.wth{flex-wrap:wrap}.fi summary .th{flex:0 0 100%;width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-top:4px}.fi[open] summary .th{display:none}
 .zm{cursor:zoom-in}#zoom{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;touch-action:pinch-zoom}#zoom img{max-width:100vw;max-height:100vh;object-fit:contain;display:block}#zoom button{position:absolute;top:12px;right:12px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:20px}
 input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:inherit;margin:4px 0 12px}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
@@ -128,7 +129,7 @@ details.item.fi summary{align-items:flex-start}
 </style></head><body>
 <header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo" id="hlogo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="tm" title="Tema" aria-label="Tema">◐</button><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 30</footer>
+<footer>CxAdGeM_Fp · Mk 31</footer>
 <nav class="bottomnav hidden" id="bnav">
  <button data-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>Avvisi<span class="dot"></span></button>
  <button data-tab="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventi<span class="dot"></span></button>
@@ -241,7 +242,8 @@ function fItem(i,gone){const sv=!!(LS.g("salvati")||{})[i.url],t=today(),d=(i.da
   const lead=ev?dateBox(d):opAva(i.site==="fcim"?"generale":i.site,i.site==="fcim"?"Famiglia del Cuore Immacolato di Maria":nmSito(i.site));
   const paras=String(i.corpo||i.testo||"").split("\n").map(p=>'<p>'+esc(p)+'</p>').join("");
   const when=(i.ora?'<span>◷ '+esc(i.ora)+'</span>':'')+(i.luogo?'<span>⌖ '+esc(i.luogo)+'</span>':'');
-  return'<details class="item fi">'+'<summary>'+lead+'<span class="bd"><span class="meta"><span class="tag green">'+esc(nmSito(i.site))+'</span>'+(i.pub&&!ev?'<span>'+esc(fdate(i.pub))+'</span>':'')+(gone?'<span class="tag">tolto dal sito</span>':'')+(sv?'<span class="tag">★ salvato</span>':'')+'</span><b class="ttl">'+esc(i.titolo)+'</b>'+(when?'<span class="when">'+when+'</span>':'')+'<span class="pv">'+esc(i.sub||i.testo||"")+'</span></span><span class="chev">›</span></summary>'+
+  const th=i.img&&LS.g("imgsotto")!==false;
+  return'<details class="item fi">'+'<summary'+(th?' class="wth"':'')+'>'+lead+'<span class="bd"><span class="meta"><span class="tag green">'+esc(nmSito(i.site))+'</span>'+(i.pub&&!ev?'<span>'+esc(fdate(i.pub))+'</span>':'')+(gone?'<span class="tag">tolto dal sito</span>':'')+(sv?'<span class="tag">★ salvato</span>':'')+'</span><b class="ttl">'+esc(i.titolo)+'</b>'+(when?'<span class="when">'+when+'</span>':'')+'<span class="pv">'+esc(i.sub||i.testo||"")+'</span></span><span class="chev">›</span>'+(th?'<img class="th" loading="lazy" src="'+esc(i.img)+'" alt="" onerror="this.remove()">':'')+'</summary>'+
    '<div class="corpo">'+(i.sub?'<p class="subt">'+esc(i.sub)+'</p>':'')+paras+(i.img?'<img class="zm" loading="lazy" src="'+esc(i.img)+'" alt="Tocca per ingrandire" onclick="zoomImg(this.src)" onerror="this.remove()">':'')+
    '<button class="btn s" data-u="'+esc(i.url)+'" onclick="toggleSave(this)">'+(sv?'★ Salvato (tocca per togliere)':'☆ Salva e tieni sempre')+'</button></div></details>'}
 function toggleSave(b){const u=b.dataset.u,sv=LS.g("salvati")||{};if(sv[u]){delete sv[u];b.textContent="☆ Salva e tieni sempre";toast("Tolto dai salvati")}else{const i=findFi(u);if(!i)return;sv[u]=i;b.textContent="★ Salvato (tocca per togliere)";toast("Salvato: resta sempre nell'app")}LS.s("salvati",sv)}
@@ -255,11 +257,13 @@ function syncFeed(f){const cur={};f.items.forEach(i=>cur[i.url]=i);const old=LS.
   Object.keys(cur).forEach(u=>{delete gn[u];if(sv[u])sv[u]=cur[u]});
   Object.keys(gn).forEach(u=>{if(N<=0||(new Date(t)-new Date(gn[u].gone))/864e5>=N)delete gn[u]});
   LS.s("salvati",sv);LS.s("tolti",gn);LS.s("feed",f)}
+function setImg(v){LS.s("imgsotto",v);render()}
 function setGiorni(n){LS.s("giorni",n);if(!n)LS.s("tolti",{});render()}
 function salvatiV(m){$("#ttl").textContent="Salvati e impostazioni";const sv=Object.values(LS.g("salvati")||{}),N=Number(LS.g("giorni")||0),gn=Object.values(LS.g("tolti")||{});
   const live=new Set((FEED?FEED.items:[]).map(i=>i.url));
   m.innerHTML='<div class="sec"><h3>Salvati</h3><span>restano sempre qui</span></div>'+(sv.length?sv.map(i=>fItem(i,!live.has(i.url)&&!!FEED)).join(""):'<div class="note">Apri un avviso o un evento e tocca “☆ Salva e tieni sempre”: lo ritroverai qui anche se il sito lo toglie.</div>')+
    '<div class="sec"><h3>Testi tolti dal sito</h3></div><div class="card"><b>Quando un testo viene tolto dal sito</b><div class="chips" style="margin-top:10px">'+[[0,"Cancella subito"],[3,"Tieni 3 giorni"],[7,"Tieni 7 giorni"],[30,"Tieni 30 giorni"]].map(x=>'<span class="chip '+(N===x[0]?"on":"")+'" onclick="setGiorni('+x[0]+')">'+x[1]+'</span>').join("")+'</div><p class="mut" style="margin:6px 0 0">I testi che salvi con ☆ non vengono mai cancellati.</p></div>'+
+   '<div class="card"><b>Immagine sotto il titolo</b><div class="mut">Negli avvisi, se c’è un’immagine, si vede sotto il titolo; quando apri l’avviso va in fondo al testo.</div><div class="chips" style="margin-top:10px">'+[[true,"Sì"],[false,"No"]].map(x=>'<span class="chip '+((LS.g("imgsotto")!==false)===x[0]?"on":"")+'" onclick="setImg('+x[0]+')">'+x[1]+'</span>').join("")+'</div></div>'+
    (gn.length?'<div class="sec"><h3>In attesa di cancellazione</h3></div>'+gn.map(x=>fItem(x.it,true)).join(""):"")}
 function loadFeed(){fetch("feed.json?"+Date.now()).then(r=>r.json()).then(f=>{if(!f||!f.items)return;const ch=!FEED||FEED.aggiornato!==f.aggiornato;FEED=f;syncFeed(f);LS.s("feedt",Date.now());if(ch&&(S.view==="home"||S.view==="salvati")&&!document.querySelector("details[open]"))render()}).catch(()=>{})}
 function mine(){return LS.g("mie")||[]}
