@@ -126,7 +126,7 @@ details.item.fi summary{align-items:flex-start}
 </style></head><body>
 <header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo" id="hlogo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="tm" title="Tema" aria-label="Tema">◐</button><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 19</footer>
+<footer>CxAdGeM_Fp · Mk 20</footer>
 <nav class="bottomnav hidden" id="bnav">
  <button data-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>Avvisi<span class="dot"></span></button>
  <button data-tab="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventi<span class="dot"></span></button>
@@ -331,9 +331,9 @@ $("#upd").onclick=async()=>{const N=window.OpereNative;
 $("#bk").onclick=()=>history.back();
 history.replaceState({v:"base"},"");history.pushState({v:"home"},"");
 addEventListener("popstate",e=>{const st=e.state&&e.state.v;
-    if(st==="base"){if(S.view==="home"){history.back();setTimeout(()=>{try{window.OpereNative&&window.OpereNative.esci()}catch(e){}},200);return}S.view="home";history.pushState({v:"home"},"")}else S.view="home";render()});
+    if(st==="base"){if(S.view==="home"||S.view==="choose"){history.back();setTimeout(()=>{try{window.OpereNative&&window.OpereNative.esci()}catch(e){}},200);return}S.view="home";history.pushState({v:"home"},"")}else S.view="home";render()});
 const au=LS.g("auth");if(au){S.user=au.user;S.pin=au.pin;if(au.user.ruolo==="responsabile"){S.cur=au.user.opera}}
-render();load().then(render);
+S.view="choose";render();load().then(render);
 FEED=LS.g("feed");if(FEED)render();loadFeed();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-(LS.g("feedt")||0)>3e5)loadFeed()});addEventListener("online",loadFeed);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
