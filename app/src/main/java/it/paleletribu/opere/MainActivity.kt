@@ -41,6 +41,73 @@ class MainActivity : ComponentActivity() {
         // Scarica l'ultimo APK e apre l'installazione di Android
         @JavascriptInterface
         fun aggiorna() { runOnUiThread { scaricaApk() } }
+
+        // Entra nell'area di gestione del sito (fcim.it). Utente e password non vengono salvati:
+        // vanno solo a fcim.it e la sessione resta in memoria finché l'app è aperta.
+        @JavascriptInterface
+        fun cmsLogin(utente: String, password: String) {
+            Thread {
+                var ok = false
+                var msg = ""
+                try {
+                    ok = cmsAccedi(utente, password)
+                    if (!ok) msg = "Utente o password non corretti"
+                } catch (e: Exception) {
+                    msg = "Non riesco a collegarmi al sito (" + (e.message ?: e.javaClass.simpleName) + ")"
+                }
+                cmsEsito(ok, msg)
+            }.start()
+        }
+
+        // Esce dal sito e dimentica la sessione
+        @JavascriptInterface
+        fun cmsEsci() { cmsCookie.clear() }
+    }
+
+    // Cookie di sessione del sito, solo in memoria
+    private val cmsCookie = LinkedHashMap<String, String>()
+    private val CMS = "https://www.fcim.it/cms/"
+
+    private fun cmsEsito(ok: Boolean, msg: String) {
+        val js = "window.cmsEsito&&window.cmsEsito(" + ok + "," + org.json.JSONObject.quote(msg) + ")"
+        runOnUiThread { web.evaluateJavascript(js, null) }
+    }
+
+    // Una richiesta al CMS con i cookie di sessione; non segue da sola i reindirizzamenti
+    private fun cmsRichiesta(url: String, corpo: String?): Pair<Int, String> {
+        val c = URL(url).openConnection() as HttpURLConnection
+        c.connectTimeout = 20000; c.readTimeout = 30000
+        c.instanceFollowRedirects = false
+        c.setRequestProperty("User-Agent", "Mozilla/5.0 (Android) Opere")
+        if (cmsCookie.isNotEmpty()) c.setRequestProperty("Cookie", cmsCookie.entries.joinToString("; ") { it.key + "=" + it.value })
+        if (corpo != null) {
+            c.requestMethod = "POST"; c.doOutput = true
+            c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+            c.outputStream.use { it.write(corpo.toByteArray(Charsets.UTF_8)) }
+        }
+        try {
+            val codice = c.responseCode
+            c.headerFields["Set-Cookie"]?.forEach { r ->
+                val kv = r.substringBefore(";")
+                val k = kv.substringBefore("=")
+                val v = kv.substringAfter("=", "")
+                if (k.isNotBlank()) cmsCookie[k.trim()] = v
+            }
+            val loc = c.getHeaderField("Location") ?: ""
+            val testo = if (codice in 300..399) loc else (if (codice < 400) c.inputStream.bufferedReader().readText() else "")
+            return Pair(codice, testo)
+        } finally { c.disconnect() }
+    }
+
+    private fun cmsAccedi(utente: String, password: String): Boolean {
+        cmsCookie.clear()
+        cmsRichiesta(CMS + "area_gestione_cms.php", null)
+        val corpo = "email=" + java.net.URLEncoder.encode(utente, "UTF-8") +
+            "&password=" + java.net.URLEncoder.encode(password, "UTF-8") + "&invia="
+        cmsRichiesta(CMS + "area_gestione_cms.php", corpo)
+        // Controllo: dentro, la pagina degli eventi ha "Esci" e non ha il modulo con la password
+        val (codice, pagina) = cmsRichiesta(CMS + "desk.php?m=36&mi=11", null)
+        return codice == 200 && pagina.contains("logout.php") && !pagina.contains("type=\"password\"")
     }
 
     private var scarico = false

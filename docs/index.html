@@ -127,7 +127,7 @@ details.item.fi summary{align-items:flex-start}
 </style></head><body>
 <header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo" id="hlogo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="tm" title="Tema" aria-label="Tema">◐</button><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 27</footer>
+<footer>CxAdGeM_Fp · Mk 28</footer>
 <nav class="bottomnav hidden" id="bnav">
  <button data-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>Avvisi<span class="dot"></span></button>
  <button data-tab="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventi<span class="dot"></span></button>
@@ -305,17 +305,25 @@ async function saveItem(){const e=ED,it=e.item;it.titolo=$("#ft").value.trim();i
   if(e.kind==="eventi"){it.data=$("#fd").value;it.ora=$("#fh").value;it.luogo=$("#fl").value;if(!it.data)return toast("Serve la data")}
   const r=await call({action:"save",kind:e.kind,item:it,pin:S.pin});if(r.ok){await load();toast("Pubblicato");S.tab=e.kind;history.back()}else toast(r.err)}
 const CMS_CARD='<div class="card"><b>Accedi per gestire avvisi ed eventi</b><div class="mut" style="margin:4px 0 10px">Entra nell\'area di gestione del sito con il tuo utente e la tua password. Quello che pubblichi o togli lì compare (o sparisce) nell\'app da solo, entro mezz\'ora.</div><a class="btn" href="https://www.fcim.it/cms/area_gestione_cms.php" target="_blank" rel="noopener">Entra con utente e password · fcim.it</a></div>';
+const NAT=()=>!!(window.OpereNative&&window.OpereNative.cmsLogin);
 function loginV(m){$("#ttl").textContent="Accesso";
-  m.innerHTML=CMS_CARD+'<div class="card"><b>Nuovo evento, in modo semplice</b><div class="mut" style="margin:4px 0 10px">Compili pochi campi e l\'app prepara l\'evento come lo vuole il sito. Per ora è una bozza di prova: resta sul telefono e non viene inviata a fcim.it.</div><button class="btn" onclick="go(\'cmsev\')">Compila un evento</button></div><div class="card"><b>Opera in uso: '+esc((opById(S.cur)||{}).nome||"nessuna")+'</b><br><button class="btn s" onclick="go(\'choose\')">Cambia opera</button></div>'}
+  const opc='<div class="card"><b>Opera in uso: '+esc((opById(S.cur)||{}).nome||"nessuna")+'</b><br><button class="btn s" onclick="go(\'choose\')">Cambia opera</button></div>';
+  if(S.cms){m.innerHTML='<div class="card"><b>Sei dentro l’area di gestione</b><div class="mut" style="margin:4px 0 10px">Da qui prepari gli eventi. L’accesso dura finché l’app resta aperta.</div><button class="btn" onclick="go(\'cmsev\')">Nuovo evento</button><button class="btn s" onclick="cmsOut()">Esci</button></div>'+opc;return}
+  if(!NAT()){m.innerHTML='<div class="card"><b>Gestione eventi</b><div class="mut" style="margin:4px 0 10px">Per creare eventi serve l’app Android: qui l’accesso non è disponibile. Dal telefono Android scarica l’app e premi ↻ Aggiorna.</div></div>'+CMS_CARD+opc;return}
+  m.innerHTML='<div class="card"><b>Accedi per gestire gli eventi</b><div class="mut" style="margin:4px 0 8px">Usa utente e password dell’area di gestione di fcim.it. Non vengono salvati: vanno solo al sito.</div><label>Utente</label><input id="cu" autocomplete="username" autocapitalize="off" spellcheck="false"><label>Password</label><input id="cw" type="password" autocomplete="current-password"><button class="btn" id="cb" onclick="cmsIn()">Entra</button></div>'+opc}
+function cmsIn(){const u=$("#cu").value.trim(),w=$("#cw").value;if(!u||!w)return toast("Scrivi utente e password");const b=$("#cb");b.disabled=true;b.textContent="Entro…";
+  window.cmsEsito=(ok,msg)=>{const f=$("#cw");if(f)f.value="";if(ok){S.cms=true;toast("Sei dentro");render()}else{const bb=$("#cb");if(bb){bb.disabled=false;bb.textContent="Entra"}toast(msg||"Accesso non riuscito")}};
+  try{window.OpereNative.cmsLogin(u,w)}catch(e){window.cmsEsito(false,"Accesso non disponibile")}}
+function cmsOut(){try{window.OpereNative&&window.OpereNative.cmsEsci&&window.OpereNative.cmsEsci()}catch(e){}S.cms=false;CMS_IMG="";render()}
 /* Bozza evento per il CMS (solo prova: nessun invio) */
 let CMS_IMG="";
 const CMS_SEDI=[["57","Ostuni"],["51","San Severo"],["50","Carmiano"]];
 const cmsD=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");return m?m[3]+"/"+m[2]+"/"+m[1]:""};
 function cmsBozza(){const g=i=>($("#"+i)||{}).value||"";return{titolo:g("ct").trim(),sottotitolo:g("cs").trim(),abstract:g("ca").trim(),testo:g("cx").trim(),giorno:g("cg"),fine:g("cf"),citta:g("cc").trim(),indirizzo:g("ci").trim(),sede:g("cse"),pubDa:g("cp"),pubA:g("cq"),evidenza:g("cv"),img:CMS_IMG}}
 function cmsPayload(b){const o={"titolo[it]":b.titolo,"sottotitolo[it]":b.sottotitolo,"abstract[it]":b.abstract,"testo[it]":b.testo,"data_inizio":cmsD(b.giorno),"data_fine":cmsD(b.fine||b.giorno),"tipo_data":b.fine&&b.fine!==b.giorno?"Intervallo":"Singolo","citta[it]":b.citta,"indirizzo[it]":b.indirizzo,"sede":b.sede,"inizio_pubblicazione":cmsD(b.pubDa),"fine_pubblicazione":cmsD(b.pubA),"in_evidenza":b.evidenza==="1"?"Si":"No","lingue":"it","immagine":b.img?"1 foto":"nessuna"};return o}
-function cmsevV(m){$("#ttl").textContent="Nuovo evento";const b=LS.g("bozzaev")||{};CMS_IMG=b.img||"";
+function cmsevV(m){if(!S.cms){S.view="login";return loginV(m)}$("#ttl").textContent="Nuovo evento";const b=LS.g("bozzaev")||{};CMS_IMG=b.img||"";
   const v=k=>esc(b[k]||"");
-  m.innerHTML='<div class="card"><div class="note">Bozza di prova: non viene inviata al sito. Serve a controllare i campi.</div>'+
+  m.innerHTML='<div class="card"><div class="note">Per ora la bozza resta sul telefono: l’invio al sito arriva dopo.</div>'+
   '<label>Titolo *</label><input id="ct" value="'+v("titolo")+'">'+
   '<label>Sottotitolo</label><input id="cs" value="'+v("sottotitolo")+'">'+
   '<label>Riassunto breve (max 120 caratteri) <span id="cn" class="mut"></span></label><textarea id="ca" rows="2" maxlength="120">'+v("abstract")+'</textarea>'+
