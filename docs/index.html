@@ -129,7 +129,7 @@ details.item.fi summary{align-items:flex-start}
 </style></head><body>
 <header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo" id="hlogo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="tm" title="Tema" aria-label="Tema">◐</button><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 34</footer>
+<footer>CxAdGeM_Fp · Mk 35</footer>
 <nav class="bottomnav hidden" id="bnav">
  <button data-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>Avvisi<span class="dot"></span></button>
  <button data-tab="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventi<span class="dot"></span></button>
@@ -214,7 +214,7 @@ function render(){
   const nav=$("#bnav");nav.classList.toggle("hidden",S.view!=="home");
   nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.tab===S.tab));
   $("#sub").textContent=S.view==="choose"?"Famiglia del Cuore Immacolato di Maria":S.view==="home"?({avvisi:"Avvisi ed eventi della tua opera",eventi:"Prossimi appuntamenti",preghiere:"Dell'opera e le tue, sul telefono"})[S.tab]:"Opere FCIM";
-  ({home:home,choose:chooseV,form:formV,login:loginV,cmsev:cmsevV,manage:manageV,salvati:salvatiV})[S.view](m)}
+  ({home:home,choose:chooseV,form:formV,login:loginV,cmsev:cmsevV,cmsli:cmsliV,manage:manageV,salvati:salvatiV})[S.view](m)}
 function chooseV(m){$("#ttl").textContent="Opere FCIM";
   m.innerHTML='<div class="hello"><div class="kick">Benvenuto</div><h2>Qual è la<br>tua opera?</h2><p>Sceglila una volta: vedrai i suoi avvisi, gli eventi e le preghiere, più quelli generali della Famiglia.</p></div><div class="grid">'+
   S.opere.map(o=>'<button class="opera" onclick="pick(\''+esc(o.id)+'\')">'+((typeof OPLOGO!=="undefined"&&OPLOGO[o.id])?'<span class="ava logo"><img src="'+OPLOGO[o.id]+'" alt="Logo '+esc(opShort(o.nome))+'"></span>':'<span class="ava" style="background:'+(OPCOL[o.id]||"#17524b")+'">'+esc(opInit(o.nome))+'</span>')+'<span><b>'+esc(opShort(o.nome))+'</b><span class="sub">Opera FCIM <i>›</i></span></span></button>').join("")+
@@ -314,13 +314,37 @@ const CMS_CARD='<div class="card"><b>Accedi per gestire avvisi ed eventi</b><div
 const NAT=()=>!!(window.OpereNative&&window.OpereNative.cmsLogin);
 function loginV(m){$("#ttl").textContent="Accesso";
   const opc='<div class="card"><b>Opera in uso: '+esc((opById(S.cur)||{}).nome||"nessuna")+'</b><br><button class="btn s" onclick="go(\'choose\')">Cambia opera</button></div>';
-  if(S.cms){m.innerHTML='<div class="card"><b>Sei dentro l’area di gestione</b><div class="mut" style="margin:4px 0 10px">Da qui prepari gli eventi. L’accesso dura finché l’app resta aperta.</div><button class="btn" onclick="go(\'cmsev\')">Nuovo evento</button><button class="btn s" onclick="cmsOut()">Esci</button></div>'+opc;return}
+  if(S.cms){m.innerHTML='<div class="card"><b>Sei dentro l’area di gestione</b><div class="mut" style="margin:4px 0 10px">Da qui prepari gli eventi. L’accesso dura finché l’app resta aperta.</div><button class="btn" onclick="go(\'cmsev\')">Nuovo evento</button><button class="btn s" onclick="go(\'cmsli\');cmsCarica()">Eventi sul sito (modifica/elimina)</button><button class="btn s" onclick="cmsOut()">Esci</button></div>'+opc;return}
   if(!NAT()){m.innerHTML='<div class="card"><b>Gestione eventi</b><div class="mut" style="margin:4px 0 10px">Per creare eventi serve l’app Android: qui l’accesso non è disponibile. Dal telefono Android scarica l’app e premi ↻ Aggiorna.</div></div>'+CMS_CARD+opc;return}
   m.innerHTML='<div class="card"><b>Accedi per gestire gli eventi</b><div class="mut" style="margin:4px 0 8px">Usa utente e password dell’area di gestione di fcim.it. Non vengono salvati: vanno solo al sito.</div><label>Utente</label><input id="cu" autocomplete="username" autocapitalize="off" spellcheck="false"><label>Password</label><input id="cw" type="password" autocomplete="current-password"><button class="btn" id="cb" onclick="cmsIn()">Entra</button></div>'+opc}
 function cmsIn(){const u=$("#cu").value.trim(),w=$("#cw").value;if(!u||!w)return toast("Scrivi utente e password");const b=$("#cb");b.disabled=true;b.textContent="Entro…";
   window.cmsEsito=(ok,msg)=>{const f=$("#cw");if(f)f.value="";if(ok){S.cms=true;toast("Sei dentro");render()}else{const bb=$("#cb");if(bb){bb.disabled=false;bb.textContent="Entra"}toast(msg||"Accesso non riuscito")}};
   try{window.OpereNative.cmsLogin(u,w)}catch(e){window.cmsEsito(false,"Accesso non disponibile")}}
 function cmsOut(){try{window.OpereNative&&window.OpereNative.cmsEsci&&window.OpereNative.cmsEsci()}catch(e){}S.cms=false;CMS_IMG="";render()}
+/* Eventi già sul sito: elenco, ricerca, eliminazione con doppia conferma */
+let CMS_EV=null,CMS_FLT="tutti",CMS_Q="",CMS_DEL="";
+function cmsParse(html){const d=new DOMParser().parseFromString(html,"text/html"),out=[];
+  d.querySelectorAll("tr").forEach(tr=>{const td=[...tr.children].filter(x=>x.tagName==="TD");if(td.length<6)return;const id=(td[0].textContent||"").trim();if(!/^\d+$/.test(id))return;
+    const t=i=>(td[i].textContent||"").replace(/\s+/g," ").trim();
+    out.push({id,cat:t(1),titolo:t(2),isc:t(3),da:t(4),a:t(5),pub:td[6]?t(6):"",del:!!tr.querySelector('a[href*="act=del"]')})});
+  return out.sort((x,y)=>+y.id-+x.id)}
+function cmsDt(s){const m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s||"");return m?m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"):""}
+function cmsCarica(){CMS_EV=null;CMS_DEL="";render();
+  window.cmsRis=(tipo,ok,dati)=>{if(!ok){CMS_EV=[];toast(dati||"Errore");if(S.view==="cmsli")render();return}CMS_EV=cmsParse(dati);CMS_DEL="";if(tipo==="elimina")toast("Evento eliminato");if(S.view==="cmsli")render()};
+  try{window.OpereNative.cmsEventi()}catch(e){window.cmsRis("lista",false,"Non disponibile")}}
+function cmsliV(m){if(!S.cms){S.view="login";return loginV(m)}$("#ttl").textContent="Eventi sul sito";
+  if(CMS_EV===null){m.innerHTML='<div class="empty">Leggo gli eventi dal sito…</div>';return}
+  const t=today(),q=CMS_Q.toLowerCase();
+  const l=CMS_EV.filter(e=>{const fine=cmsDt(e.a)||cmsDt(e.da);const pas=fine&&fine<t;if(CMS_FLT==="passati"&&!pas)return false;if(CMS_FLT==="attivi"&&pas)return false;return!q||(e.titolo+" "+e.cat).toLowerCase().includes(q)});
+  const chip=(k,n)=>'<button class="chip'+(CMS_FLT===k?' on':'')+'" onclick="CMS_FLT=\''+k+'\';render()">'+n+'</button>';
+  let h='<div class="card"><input id="cq" placeholder="Cerca un evento" value="'+esc(CMS_Q)+'" oninput="CMS_Q=this.value;cmsLiRis()"><div class="chips" style="margin-top:8px">'+chip("tutti","Tutti")+chip("attivi","In corso/futuri")+chip("passati","Passati")+'</div><div class="mut" style="margin-top:6px">'+CMS_EV.length+' eventi sul sito · <a href="#" onclick="cmsCarica();return false">ricarica</a></div></div><div id="cl">'+cmsLiHtml(l)+'</div>';
+  m.innerHTML=h}
+function cmsLiHtml(l){if(!l.length)return'<div class="empty">Nessun evento</div>';return l.slice(0,80).map(e=>{const pas=(cmsDt(e.a)||cmsDt(e.da))<today();
+  const conf=CMS_DEL===e.id;
+  return'<div class="card"><div class="meta"><span class="tag'+(pas?'':' green')+'">'+(pas?'passato':'attivo')+'</span><span>#'+e.id+'</span>'+(e.cat?'<span>'+esc(e.cat)+'</span>':'')+'</div><b class="ttl">'+esc(e.titolo)+'</b><div class="mut">Pubblicato: '+esc(e.da)+(e.a?' → '+esc(e.a):'')+(e.isc&&e.isc!=="0"?' · iscritti '+esc(e.isc):'')+'</div>'+
+   (e.del?(conf?'<div style="margin-top:8px"><b>Eliminare davvero «'+esc(e.titolo)+'»? Non si può annullare.</b></div><button class="btn" style="background:#b3261e" onclick="cmsDelGo(\''+e.id+'\')">Sì, elimina</button><button class="btn s" onclick="CMS_DEL=\'\';render()">Annulla</button>':'<button class="btn s" onclick="CMS_DEL=\''+e.id+'\';render()">Elimina…</button>'):'<div class="mut" style="margin-top:6px">Di un altro utente: non modificabile</div>')+'</div>'}).join("")+(l.length>80?'<div class="mut" style="text-align:center">Mostro i primi 80: usa la ricerca</div>':'')}
+function cmsLiRis(){const t=today(),q=CMS_Q.toLowerCase();const l=CMS_EV.filter(e=>{const fine=cmsDt(e.a)||cmsDt(e.da);const pas=fine&&fine<t;if(CMS_FLT==="passati"&&!pas)return false;if(CMS_FLT==="attivi"&&pas)return false;return!q||(e.titolo+" "+e.cat).toLowerCase().includes(q)});const c=$("#cl");if(c)c.innerHTML=cmsLiHtml(l)}
+function cmsDelGo(id){toast("Elimino…");CMS_EV=null;CMS_DEL="";render();try{window.OpereNative.cmsElimina(id)}catch(e){toast("Non disponibile");cmsCarica()}}
 /* Bozza evento per il CMS (solo prova: nessun invio) */
 let CMS_IMG="";
 const CMS_SEDI=[["57","Ostuni"],["51","San Severo"],["50","Carmiano"]];

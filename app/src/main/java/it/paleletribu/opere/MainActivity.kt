@@ -62,11 +62,47 @@ class MainActivity : ComponentActivity() {
         // Esce dal sito e dimentica la sessione
         @JavascriptInterface
         fun cmsEsci() { cmsCookie.clear() }
+
+        // Elenco eventi del sito: restituisce la pagina HTML, la legge l'app
+        @JavascriptInterface
+        fun cmsEventi() {
+            Thread { cmsLista("lista") }.start()
+        }
+
+        // Elimina un evento (solo se l'app ha già chiesto conferma) e rilegge l'elenco
+        @JavascriptInterface
+        fun cmsElimina(id: String) {
+            Thread {
+                try {
+                    if (!Regex("^[0-9]{1,9}$").matches(id)) { cmsRis("elimina", false, "Numero evento non valido"); return@Thread }
+                    val (c, _) = cmsRichiesta(CMS + "desk.php?m=36&mi=11&act=del&id=" + id, null)
+                    if (c >= 400) { cmsRis("elimina", false, "Il sito ha risposto con errore " + c); return@Thread }
+                    cmsLista("elimina")
+                } catch (e: Exception) {
+                    cmsRis("elimina", false, "Non riesco a collegarmi al sito")
+                }
+            }.start()
+        }
     }
 
     // Cookie di sessione del sito, solo in memoria
     private val cmsCookie = LinkedHashMap<String, String>()
     private val CMS = "https://www.fcim.it/cms/"
+
+    private fun cmsRis(tipo: String, ok: Boolean, dati: String) {
+        val js = "window.cmsRis&&window.cmsRis(" + org.json.JSONObject.quote(tipo) + "," + ok + "," + org.json.JSONObject.quote(dati) + ")"
+        runOnUiThread { web.evaluateJavascript(js, null) }
+    }
+
+    private fun cmsLista(tipo: String) {
+        try {
+            val (c, p) = cmsRichiesta(CMS + "desk.php?m=36&mi=11", null)
+            val ok = c == 200 && p.contains("logout.php") && !p.contains("type=\"password\"")
+            cmsRis(tipo, ok, if (ok) p else "Sessione scaduta: esci e rientra")
+        } catch (e: Exception) {
+            cmsRis(tipo, false, "Non riesco a collegarmi al sito")
+        }
+    }
 
     private fun cmsEsito(ok: Boolean, msg: String) {
         val js = "window.cmsEsito&&window.cmsEsito(" + ok + "," + org.json.JSONObject.quote(msg) + ")"
