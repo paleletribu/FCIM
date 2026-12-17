@@ -127,7 +127,7 @@ details.item.fi summary{align-items:flex-start}
 </style></head><body>
 <header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo" id="hlogo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="tm" title="Tema" aria-label="Tema">◐</button><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 26</footer>
+<footer>CxAdGeM_Fp · Mk 27</footer>
 <nav class="bottomnav hidden" id="bnav">
  <button data-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>Avvisi<span class="dot"></span></button>
  <button data-tab="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventi<span class="dot"></span></button>
@@ -308,17 +308,19 @@ const CMS_CARD='<div class="card"><b>Accedi per gestire avvisi ed eventi</b><div
 function loginV(m){$("#ttl").textContent="Accesso";
   m.innerHTML=CMS_CARD+'<div class="card"><b>Nuovo evento, in modo semplice</b><div class="mut" style="margin:4px 0 10px">Compili pochi campi e l\'app prepara l\'evento come lo vuole il sito. Per ora è una bozza di prova: resta sul telefono e non viene inviata a fcim.it.</div><button class="btn" onclick="go(\'cmsev\')">Compila un evento</button></div><div class="card"><b>Opera in uso: '+esc((opById(S.cur)||{}).nome||"nessuna")+'</b><br><button class="btn s" onclick="go(\'choose\')">Cambia opera</button></div>'}
 /* Bozza evento per il CMS (solo prova: nessun invio) */
+let CMS_IMG="";
 const CMS_SEDI=[["57","Ostuni"],["51","San Severo"],["50","Carmiano"]];
 const cmsD=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||"");return m?m[3]+"/"+m[2]+"/"+m[1]:""};
-function cmsBozza(){const g=i=>($("#"+i)||{}).value||"";return{titolo:g("ct").trim(),sottotitolo:g("cs").trim(),abstract:g("ca").trim(),testo:g("cx").trim(),giorno:g("cg"),fine:g("cf"),citta:g("cc").trim(),indirizzo:g("ci").trim(),sede:g("cse"),pubDa:g("cp"),pubA:g("cq"),evidenza:g("cv")}}
-function cmsPayload(b){const o={"titolo[it]":b.titolo,"sottotitolo[it]":b.sottotitolo,"abstract[it]":b.abstract,"testo[it]":b.testo,"data_inizio":cmsD(b.giorno),"data_fine":cmsD(b.fine||b.giorno),"tipo_data":b.fine&&b.fine!==b.giorno?"Intervallo":"Singolo","citta[it]":b.citta,"indirizzo[it]":b.indirizzo,"sede":b.sede,"inizio_pubblicazione":cmsD(b.pubDa),"fine_pubblicazione":cmsD(b.pubA),"in_evidenza":b.evidenza==="1"?"Si":"No","lingue":"it"};return o}
-function cmsevV(m){$("#ttl").textContent="Nuovo evento";const b=LS.g("bozzaev")||{};
+function cmsBozza(){const g=i=>($("#"+i)||{}).value||"";return{titolo:g("ct").trim(),sottotitolo:g("cs").trim(),abstract:g("ca").trim(),testo:g("cx").trim(),giorno:g("cg"),fine:g("cf"),citta:g("cc").trim(),indirizzo:g("ci").trim(),sede:g("cse"),pubDa:g("cp"),pubA:g("cq"),evidenza:g("cv"),img:CMS_IMG}}
+function cmsPayload(b){const o={"titolo[it]":b.titolo,"sottotitolo[it]":b.sottotitolo,"abstract[it]":b.abstract,"testo[it]":b.testo,"data_inizio":cmsD(b.giorno),"data_fine":cmsD(b.fine||b.giorno),"tipo_data":b.fine&&b.fine!==b.giorno?"Intervallo":"Singolo","citta[it]":b.citta,"indirizzo[it]":b.indirizzo,"sede":b.sede,"inizio_pubblicazione":cmsD(b.pubDa),"fine_pubblicazione":cmsD(b.pubA),"in_evidenza":b.evidenza==="1"?"Si":"No","lingue":"it","immagine":b.img?"1 foto":"nessuna"};return o}
+function cmsevV(m){$("#ttl").textContent="Nuovo evento";const b=LS.g("bozzaev")||{};CMS_IMG=b.img||"";
   const v=k=>esc(b[k]||"");
   m.innerHTML='<div class="card"><div class="note">Bozza di prova: non viene inviata al sito. Serve a controllare i campi.</div>'+
   '<label>Titolo *</label><input id="ct" value="'+v("titolo")+'">'+
   '<label>Sottotitolo</label><input id="cs" value="'+v("sottotitolo")+'">'+
   '<label>Riassunto breve (max 120 caratteri) <span id="cn" class="mut"></span></label><textarea id="ca" rows="2" maxlength="120">'+v("abstract")+'</textarea>'+
   '<label>Testo completo</label><textarea id="cx" rows="7">'+v("testo")+'</textarea>'+
+  '<label>Immagine</label><input id="cim" type="file" accept="image/*" onchange="cmsImg(this)"><div id="cimp"></div>'+
   '<label>Giorno *</label><input id="cg" type="date" value="'+v("giorno")+'">'+
   '<label>Fino al giorno (vuoto = un solo giorno)</label><input id="cf" type="date" value="'+v("fine")+'">'+
   '<label>Città</label><input id="cc" value="'+v("citta")+'">'+
@@ -329,12 +331,15 @@ function cmsevV(m){$("#ttl").textContent="Nuovo evento";const b=LS.g("bozzaev")|
   '<label>Mostra in evidenza</label><select id="cv"><option value="1"'+(b.evidenza==="0"?"":" selected")+'>Sì</option><option value="0"'+(b.evidenza==="0"?" selected":"")+'>No</option></select>'+
   '<div class="mut" style="margin-bottom:8px">Lingua: italiano. Le traduzioni in inglese e portoghese si possono aggiungere dopo.</div>'+
   '<button class="btn" onclick="cmsCheck()">Controlla bozza</button><button class="btn s" onclick="cmsSave()">Salva bozza</button><button class="btn d" onclick="cmsClear()">Svuota</button><div id="cres"></div></div>';
-  const ca=$("#ca"),cn=$("#cn"),up=()=>{cn.textContent="· "+(120-ca.value.length)+" rimasti"};ca.oninput=up;up()}
+  cmsImgShow();const ca=$("#ca"),cn=$("#cn"),up=()=>{cn.textContent="· "+(120-ca.value.length)+" rimasti"};ca.oninput=up;up()}
+function cmsImgShow(){const d=$("#cimp");if(!d)return;d.innerHTML=CMS_IMG?'<img src="'+CMS_IMG+'" alt="Anteprima" style="max-width:100%;max-height:200px;border-radius:12px;display:block;margin:0 0 8px"><button class="btn s" onclick="CMS_IMG=\'\';$(\'#cim\').value=\'\';cmsImgShow()">Togli immagine</button>':''}
+function cmsImg(inp){const f=inp.files&&inp.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast("Scegli un'immagine");inp.value="";return}
+  const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const M=1280,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);CMS_IMG=c.toDataURL("image/jpeg",.82);URL.revokeObjectURL(u);cmsImgShow()};im.onerror=()=>{URL.revokeObjectURL(u);toast("Immagine non leggibile")};im.src=u}
 function cmsCheck(){const b=cmsBozza(),er=[];if(!b.titolo)er.push("manca il titolo");if(!b.giorno)er.push("manca il giorno");if(b.fine&&b.giorno&&b.fine<b.giorno)er.push("la fine è prima dell'inizio");if(b.pubA&&b.pubDa&&b.pubA<b.pubDa)er.push("la pubblicazione finisce prima di iniziare");
   const p=cmsPayload(b),sede=(CMS_SEDI.find(x=>x[0]===b.sede)||[])[1]||"";
   $("#cres").innerHTML=(er.length?'<div class="note" style="border-color:var(--err)"><b>Da correggere:</b> '+esc(er.join("; "))+'.</div>':'<div class="note"><b>Pronto.</b> Sul sito comparirebbe così:</div>')+
-  '<div class="item" style="padding:12px"><b>'+esc(p["titolo[it]"]||"(senza titolo)")+'</b><div class="mut">'+esc(p["sottotitolo[it]"])+'</div><div style="margin:6px 0">'+esc(p["abstract[it]"])+'</div><div class="mut">'+esc(p.data_inizio)+(p.tipo_data==="Intervallo"?" → "+esc(p.data_fine):"")+' · '+esc([p["citta[it]"],p["indirizzo[it]"]].filter(Boolean).join(", "))+' · Sede: '+esc(sede)+'</div><div class="mut">Online dal '+esc(p.inizio_pubblicazione||"—")+(p.fine_pubblicazione?" al "+esc(p.fine_pubblicazione):" senza scadenza")+' · In evidenza: '+esc(p.in_evidenza)+'</div></div>'}
-function cmsSave(){LS.s("bozzaev",cmsBozza());toast("Bozza salvata sul telefono")}
+  '<div class="item" style="padding:12px">'+(b.img?'<img src="'+b.img+'" alt="" style="max-width:100%;max-height:180px;border-radius:10px;display:block;margin:0 0 8px">':'')+'<b>'+esc(p["titolo[it]"]||"(senza titolo)")+'</b><div class="mut">'+esc(p["sottotitolo[it]"])+'</div><div style="margin:6px 0">'+esc(p["abstract[it]"])+'</div><div class="mut">'+esc(p.data_inizio)+(p.tipo_data==="Intervallo"?" → "+esc(p.data_fine):"")+' · '+esc([p["citta[it]"],p["indirizzo[it]"]].filter(Boolean).join(", "))+' · Sede: '+esc(sede)+'</div><div class="mut">Online dal '+esc(p.inizio_pubblicazione||"—")+(p.fine_pubblicazione?" al "+esc(p.fine_pubblicazione):" senza scadenza")+' · In evidenza: '+esc(p.in_evidenza)+'</div></div>'}
+function cmsSave(){try{localStorage.setItem("bozzaev",JSON.stringify(cmsBozza()));toast("Bozza salvata sul telefono")}catch(e){toast("Bozza troppo grande: prova con un'immagine più piccola")}}
 function cmsClear(){if(!confirm("Svuotare la bozza?"))return;LS.s("bozzaev",null);cmsevV($("#m"))}
 const base=()=>(APP_URL||location.href.split("?")[0].split("#")[0]);
 function msgFor(o){return"Ciao! Questa è l'app di "+(o?o.nome:"tutte le opere della Famiglia del Cuore Immacolato di Maria")+": avvisi, eventi e libretto di preghiera. Aprila da qui"+(o?"":" e scegli la tua opera")+":\n"+base()+(o?"?opera="+o.id:"")+"\n\niPhone: apri il link in Safari, tocca Condividi e poi \"Aggiungi alla schermata Home\".\nAndroid: installa l'app da qui: "+APK_URL}
