@@ -127,7 +127,7 @@ details.item.fi summary{align-items:flex-start}
 </style></head><body>
 <header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo" id="hlogo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="tm" title="Tema" aria-label="Tema">◐</button><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 23</footer>
+<footer>CxAdGeM_Fp · Mk 24</footer>
 <nav class="bottomnav hidden" id="bnav">
  <button data-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>Avvisi<span class="dot"></span></button>
  <button data-tab="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventi<span class="dot"></span></button>
@@ -304,9 +304,10 @@ async function saveItem(){const e=ED,it=e.item;it.titolo=$("#ft").value.trim();i
   if(isCr()){const c=[...document.querySelectorAll(".fo:checked")].map(x=>x.value);if(!c.length)return toast("Scegli almeno un'opera");it.opere=c.length===S.opere.length?"*":c.join(",")}else it.opere=S.user.opera;
   if(e.kind==="eventi"){it.data=$("#fd").value;it.ora=$("#fh").value;it.luogo=$("#fl").value;if(!it.data)return toast("Serve la data")}
   const r=await call({action:"save",kind:e.kind,item:it,pin:S.pin});if(r.ok){await load();toast("Pubblicato");S.tab=e.kind;history.back()}else toast(r.err)}
+const CMS_CARD='<div class="card"><b>Area di gestione del sito</b><div class="mut" style="margin:4px 0 10px">Pubblica avvisi ed eventi direttamente sul sito: compaiono poi nell\'app da soli, entro mezz\'ora.</div><a class="btn" href="https://www.fcim.it/cms/area_gestione_cms.php" target="_blank" rel="noopener">Entra nell\'area di gestione · fcim.it</a></div>';
 function loginV(m){$("#ttl").textContent="Accesso";
-  if(S.user){m.innerHTML='<div class="card">Sei dentro come <b>'+(isCr()?"Creatore (tutte le opere)":"Responsabile di "+esc((opById(S.user.opera)||{}).nome))+'</b>.<br><button class="btn d" onclick="logout()">Esci</button></div>';return}
-  m.innerHTML='<div class="card"><label>PIN (creatore o responsabile dell\'opera)</label><input id="lp" type="password" inputmode="numeric" autocomplete="off"><button class="btn" onclick="doLogin()">Entra</button><div class="mut">Senza PIN usi l\'app come fruitore: vedi avvisi, eventi e preghiere e puoi aggiungere le tue preghiere.</div></div>'+
+  if(S.user){m.innerHTML=CMS_CARD+'<div class="card">Sei dentro come <b>'+(isCr()?"Creatore (tutte le opere)":"Responsabile di "+esc((opById(S.user.opera)||{}).nome))+'</b>.<br><button class="btn d" onclick="logout()">Esci</button></div>';return}
+  m.innerHTML=CMS_CARD+'<div class="card"><label>PIN (creatore o responsabile dell\'opera)</label><input id="lp" type="password" inputmode="numeric" autocomplete="off"><button class="btn" onclick="doLogin()">Entra</button><div class="mut">Senza PIN usi l\'app come fruitore: vedi avvisi, eventi e preghiere e puoi aggiungere le tue preghiere.</div></div>'+
   '<div class="card"><b>Opera in uso: '+esc((opById(S.cur)||{}).nome||"nessuna")+'</b><br><button class="btn s" onclick="S.cur=null;LS.s(\'myop\',null);S.view=\'home\';history.back();setTimeout(render,50)">Cambia opera</button></div>'}
 async function doLogin(){const p=$("#lp").value.trim();const r=await call({action:"login",pin:p});if(r.ok){S.user={ruolo:r.ruolo,opera:r.opera};S.pin=p;LS.s("auth",{user:S.user,pin:p});if(r.ruolo==="responsabile"){if(LS.g("pre")===null)LS.s("pre",{o:S.cur||null});S.cur=r.opera;LS.s("myop",r.opera)}toast("Accesso eseguito");history.back()}else toast(r.err)}
 function logout(){S.user=null;S.pin="";LS.s("auth",null);const p=LS.g("pre");if(p){S.cur=p.o;LS.s("myop",p.o);LS.s("pre",null)}history.back()}
