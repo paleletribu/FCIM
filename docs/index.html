@@ -129,7 +129,7 @@ details.item.fi summary{align-items:flex-start}
 </style></head><body>
 <header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo" id="hlogo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="tm" title="Tema" aria-label="Tema">◐</button><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 35</footer>
+<footer>CxAdGeM_Fp · Mk 36</footer>
 <nav class="bottomnav hidden" id="bnav">
  <button data-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>Avvisi<span class="dot"></span></button>
  <button data-tab="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventi<span class="dot"></span></button>
@@ -214,7 +214,7 @@ function render(){
   const nav=$("#bnav");nav.classList.toggle("hidden",S.view!=="home");
   nav.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.tab===S.tab));
   $("#sub").textContent=S.view==="choose"?"Famiglia del Cuore Immacolato di Maria":S.view==="home"?({avvisi:"Avvisi ed eventi della tua opera",eventi:"Prossimi appuntamenti",preghiere:"Dell'opera e le tue, sul telefono"})[S.tab]:"Opere FCIM";
-  ({home:home,choose:chooseV,form:formV,login:loginV,cmsev:cmsevV,cmsli:cmsliV,manage:manageV,salvati:salvatiV})[S.view](m)}
+  ({home:home,choose:chooseV,form:formV,login:loginV,cmsev:cmsevV,cmsli:cmsliV,cmsed:cmsedV,manage:manageV,salvati:salvatiV})[S.view](m)}
 function chooseV(m){$("#ttl").textContent="Opere FCIM";
   m.innerHTML='<div class="hello"><div class="kick">Benvenuto</div><h2>Qual è la<br>tua opera?</h2><p>Sceglila una volta: vedrai i suoi avvisi, gli eventi e le preghiere, più quelli generali della Famiglia.</p></div><div class="grid">'+
   S.opere.map(o=>'<button class="opera" onclick="pick(\''+esc(o.id)+'\')">'+((typeof OPLOGO!=="undefined"&&OPLOGO[o.id])?'<span class="ava logo"><img src="'+OPLOGO[o.id]+'" alt="Logo '+esc(opShort(o.nome))+'"></span>':'<span class="ava" style="background:'+(OPCOL[o.id]||"#17524b")+'">'+esc(opInit(o.nome))+'</span>')+'<span><b>'+esc(opShort(o.nome))+'</b><span class="sub">Opera FCIM <i>›</i></span></span></button>').join("")+
@@ -342,9 +342,33 @@ function cmsliV(m){if(!S.cms){S.view="login";return loginV(m)}$("#ttl").textCont
 function cmsLiHtml(l){if(!l.length)return'<div class="empty">Nessun evento</div>';return l.slice(0,80).map(e=>{const pas=(cmsDt(e.a)||cmsDt(e.da))<today();
   const conf=CMS_DEL===e.id;
   return'<div class="card"><div class="meta"><span class="tag'+(pas?'':' green')+'">'+(pas?'passato':'attivo')+'</span><span>#'+e.id+'</span>'+(e.cat?'<span>'+esc(e.cat)+'</span>':'')+'</div><b class="ttl">'+esc(e.titolo)+'</b><div class="mut">Pubblicato: '+esc(e.da)+(e.a?' → '+esc(e.a):'')+(e.isc&&e.isc!=="0"?' · iscritti '+esc(e.isc):'')+'</div>'+
-   (e.del?(conf?'<div style="margin-top:8px"><b>Eliminare davvero «'+esc(e.titolo)+'»? Non si può annullare.</b></div><button class="btn" style="background:#b3261e" onclick="cmsDelGo(\''+e.id+'\')">Sì, elimina</button><button class="btn s" onclick="CMS_DEL=\'\';render()">Annulla</button>':'<button class="btn s" onclick="CMS_DEL=\''+e.id+'\';render()">Elimina…</button>'):'<div class="mut" style="margin-top:6px">Di un altro utente: non modificabile</div>')+'</div>'}).join("")+(l.length>80?'<div class="mut" style="text-align:center">Mostro i primi 80: usa la ricerca</div>':'')}
+   (e.del?(conf?'<div style="margin-top:8px"><b>Eliminare davvero «'+esc(e.titolo)+'»? Non si può annullare.</b></div><button class="btn" style="background:#b3261e" onclick="cmsDelGo(\''+e.id+'\')">Sì, elimina</button><button class="btn s" onclick="CMS_DEL=\'\';render()">Annulla</button>':'<button class="btn" onclick="cmsApriEv(\''+e.id+'\')">Modifica</button><button class="btn s" onclick="CMS_DEL=\''+e.id+'\';render()">Elimina…</button>'):'<div class="mut" style="margin-top:6px">Di un altro utente: non modificabile</div>')+'</div>'}).join("")+(l.length>80?'<div class="mut" style="text-align:center">Mostro i primi 80: usa la ricerca</div>':'')}
 function cmsLiRis(){const t=today(),q=CMS_Q.toLowerCase();const l=CMS_EV.filter(e=>{const fine=cmsDt(e.a)||cmsDt(e.da);const pas=fine&&fine<t;if(CMS_FLT==="passati"&&!pas)return false;if(CMS_FLT==="attivi"&&pas)return false;return!q||(e.titolo+" "+e.cat).toLowerCase().includes(q)});const c=$("#cl");if(c)c.innerHTML=cmsLiHtml(l)}
 function cmsDelGo(id){toast("Elimino…");CMS_EV=null;CMS_DEL="";render();try{window.OpereNative.cmsElimina(id)}catch(e){toast("Non disponibile");cmsCarica()}}
+/* Modifica di un evento già sul sito: rimanda al sito tutti i campi del modulo, cambiando solo quelli scritti qui */
+let CMS_ED=null;
+function cmsFormPairs(html){const d=new DOMParser().parseFromString(html,"text/html"),f=(d.querySelector('[name="titolo[it]"]')||{}).form;if(!f)return null;const out=[];
+  [...f.elements].forEach(el=>{const n=el.name;if(!n||el.disabled)return;const tg=el.tagName,ty=(el.type||"").toLowerCase();
+    if(tg==="SELECT"){if(n.indexOf("elementi_da_scegliere")===0)return;const all=el.multiple&&n.indexOf("elementi_scelti")===0;[...el.options].forEach(o=>{if(all||o.selected)out.push([n,o.value])});return}
+    if(tg==="INPUT"){if(["file","button","submit","image","reset"].includes(ty))return;if((ty==="checkbox"||ty==="radio")&&!el.checked)return;out.push([n,el.value]);return}
+    if(tg==="TEXTAREA")out.push([n,el.value])});
+  return out}
+const cmsVal=(p,n)=>{const x=p.find(a=>a[0]===n);return x?x[1]:""};
+function cmsApriEv(id){CMS_ED={id,loading:true};go("cmsed");window.cmsRis=(tipo,ok,dati)=>{
+    if(tipo==="apri"){if(!ok){CMS_ED=null;toast(dati);go("cmsli");cmsCarica();return}const p=cmsFormPairs(dati);if(!p){CMS_ED=null;toast("Modulo non riconosciuto");go("cmsli");return}CMS_ED={id,pairs:p,conf:false};if(S.view==="cmsed")render();return}
+    if(tipo==="salva"){if(!ok){CMS_ED.saving=false;CMS_ED.conf=false;toast(dati||"Errore");render();return}const p=cmsFormPairs(dati)||[],e=CMS_ED.nuovo||{};
+      const bene=cmsVal(p,"titolo[it]")===e.t&&cmsVal(p,"testo[it]")===e.x;CMS_ED.saving=false;CMS_ED.conf=false;
+      if(bene){CMS_ED.pairs=p;toast("Salvato sul sito e ricontrollato ✓")}else toast("Il sito ha risposto ma i dati non risultano cambiati: controlla");render()}};
+  try{window.OpereNative.cmsApri(id)}catch(e){toast("Non disponibile");go("cmsli")}}
+function cmsedV(m){if(!S.cms){S.view="login";return loginV(m)}$("#ttl").textContent="Modifica evento";
+  if(!CMS_ED||CMS_ED.loading){m.innerHTML='<div class="empty">Apro l’evento dal sito…</div>';return}
+  const p=CMS_ED.pairs,v=n=>esc(cmsVal(p,n));
+  m.innerHTML='<div class="card"><b>Evento #'+CMS_ED.id+'</b><div class="mut" style="margin:4px 0 8px">Cambi qui solo il testo: date, sedi, immagini e il resto restano come sul sito.</div>'+
+   '<label>Titolo *</label><input id="et" value="'+v("titolo[it]")+'"><label>Sottotitolo</label><input id="es" value="'+v("sottotitolo[it]")+'"><label>Riassunto (max 120)</label><textarea id="ea" maxlength="120" rows="3">'+v("abstract[it]")+'</textarea><label>Testo</label><textarea id="ex" rows="9">'+v("testo[it]")+'</textarea></div>'+
+   (CMS_ED.saving?'<div class="empty">Salvo sul sito…</div>':CMS_ED.conf?'<div class="card"><b>Salvo le modifiche sul sito?</b><button class="btn" onclick="cmsEdGo()">Sì, salva</button><button class="btn s" onclick="CMS_ED.conf=false;render()">Annulla</button></div>':'<button class="btn" onclick="cmsEdConf()">Salva sul sito…</button><button class="btn s" onclick="go(\'cmsli\');cmsCarica()">Torna all’elenco</button>')}
+function cmsEdLeggi(){const g=i=>($("#"+i)||{}).value||"";return{t:g("et").trim(),s:g("es").trim(),a:g("ea").trim(),x:g("ex")}}
+function cmsEdConf(){const e=cmsEdLeggi();if(!e.t)return toast("Il titolo è obbligatorio");CMS_ED.pairs=CMS_ED.pairs.map(a=>a[0]==="titolo[it]"?[a[0],e.t]:a[0]==="sottotitolo[it]"?[a[0],e.s]:a[0]==="abstract[it]"?[a[0],e.a]:a[0]==="testo[it]"?[a[0],e.x]:a);CMS_ED.nuovo=e;CMS_ED.conf=true;render()}
+function cmsEdGo(){CMS_ED.saving=true;render();try{window.OpereNative.cmsSalva(CMS_ED.id,JSON.stringify(CMS_ED.pairs))}catch(e){CMS_ED.saving=false;toast("Non disponibile");render()}}
 /* Bozza evento per il CMS (solo prova: nessun invio) */
 let CMS_IMG="";
 const CMS_SEDI=[["57","Ostuni"],["51","San Severo"],["50","Carmiano"]];

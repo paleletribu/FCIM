@@ -69,6 +69,51 @@ class MainActivity : ComponentActivity() {
             Thread { cmsLista("lista") }.start()
         }
 
+        // Apre la pagina di modifica di un evento (la legge l'app)
+        @JavascriptInterface
+        fun cmsApri(id: String) {
+            Thread {
+                try {
+                    if (!Regex("^[0-9]{1,9}$").matches(id)) { cmsRis("apri", false, "Numero evento non valido"); return@Thread }
+                    val (c, p) = cmsRichiesta(CMS + "desk.php?m=36&mi=13&idNews=" + id, null)
+                    val ok = c == 200 && p.contains("titolo[it]")
+                    cmsRis("apri", ok, if (ok) p else "Non riesco ad aprire l’evento (forse non è tuo)")
+                } catch (e: Exception) { cmsRis("apri", false, "Non riesco a collegarmi al sito") }
+            }.start()
+        }
+
+        // Salva un evento rimandando al sito tutti i campi del modulo (coppie nome/valore in JSON), poi rilegge la pagina
+        @JavascriptInterface
+        fun cmsSalva(id: String, coppieJson: String) {
+            Thread {
+                try {
+                    if (!Regex("^[0-9]{1,9}$").matches(id)) { cmsRis("salva", false, "Numero evento non valido"); return@Thread }
+                    val arr = org.json.JSONArray(coppieJson)
+                    val conf = "----OpereBoundary" + System.currentTimeMillis()
+                    val out = java.io.ByteArrayOutputStream()
+                    for (i in 0 until arr.length()) {
+                        val kv = arr.getJSONArray(i)
+                        val h = "--" + conf + "\r\nContent-Disposition: form-data; name=\"" + kv.getString(0).replace("\"", "%22") + "\"\r\n\r\n"
+                        out.write(h.toByteArray(Charsets.UTF_8)); out.write(kv.getString(1).toByteArray(Charsets.UTF_8)); out.write("\r\n".toByteArray())
+                    }
+                    out.write(("--" + conf + "--\r\n").toByteArray())
+                    val c = URL(CMS + "desk.php").openConnection() as HttpURLConnection
+                    c.connectTimeout = 20000; c.readTimeout = 40000; c.instanceFollowRedirects = false
+                    c.setRequestProperty("User-Agent", "Mozilla/5.0 (Android) Opere")
+                    c.setRequestProperty("Cookie", cmsCookie.entries.joinToString("; ") { it.key + "=" + it.value })
+                    c.setRequestProperty("Referer", CMS + "desk.php?m=36&mi=13&idNews=" + id)
+                    c.requestMethod = "POST"; c.doOutput = true
+                    c.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + conf)
+                    c.outputStream.use { it.write(out.toByteArray()) }
+                    val codice = c.responseCode
+                    c.disconnect()
+                    if (codice >= 400) { cmsRis("salva", false, "Il sito ha risposto con errore " + codice); return@Thread }
+                    val (c2, p) = cmsRichiesta(CMS + "desk.php?m=36&mi=13&idNews=" + id, null)
+                    cmsRis("salva", c2 == 200, if (c2 == 200) p else "Salvato, ma non riesco a ricontrollare")
+                } catch (e: Exception) { cmsRis("salva", false, "Non riesco a collegarmi al sito") }
+            }.start()
+        }
+
         // Elimina un evento (solo se l'app ha già chiesto conferma) e rilegge l'elenco
         @JavascriptInterface
         fun cmsElimina(id: String) {
