@@ -122,11 +122,12 @@ details.item.fi summary{align-items:flex-start}
 .fi .corpo{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.fi .corpo p{margin:0 0 9px;color:var(--ink);font-size:15px;line-height:1.5;white-space:normal}
 .fi .corpo p.subt{font-weight:700;color:var(--mut)}.fi .corpo img{display:block;max-width:100%;border-radius:14px;margin:6px 0 10px}
 .fi .when{display:flex;gap:12px;font-size:12.5px;color:var(--mut);flex-wrap:wrap;margin-top:3px}
+.gen .genb{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}.gen>summary .meta{font-size:12.5px;color:var(--mut)}
 .hidden{display:none!important}
 </style></head><body>
 <header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo" id="hlogo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="tm" title="Tema" aria-label="Tema">◐</button><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 21</footer>
+<footer>CxAdGeM_Fp · Mk 22</footer>
 <nav class="bottomnav hidden" id="bnav">
  <button data-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>Avvisi<span class="dot"></span></button>
  <button data-tab="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventi<span class="dot"></span></button>
@@ -205,6 +206,7 @@ function go(v,extra){Object.assign(S,{view:v},extra||{});if(v!=="home"&&history.
 function render(){
   const m=$("#m"),h=S.view==="home"||S.view==="choose"||(!S.cur&&!isCr()&&S.view==="home");$("#bk").style.display=h?"none":"block";
   {const id=(S.view==="home"&&S.cur&&S.cur!=="*")?S.cur:"generale",src=opLogo(id)||opLogo("generale");if(src)$("#hlogo").innerHTML='<img src="'+src+'" alt="Logo">'}
+  {const ch=S.view==="home"&&S.cur;[$("#hlogo"),$(".tt")].forEach(e=>{e.onclick=ch?()=>go("choose"):null;e.style.cursor=ch?"pointer":""})}
   $("#acc").textContent=S.user?(isCr()?"Creatore":"Responsabile"):"Accedi";
   if(!S.cur&&!isCr()&&S.view==="home")S.view="choose";
   const nav=$("#bnav");nav.classList.toggle("hidden",S.view!=="home");
@@ -262,7 +264,7 @@ function mine(){return LS.g("mie")||[]}
 function home(m){const all=S.cur==="*",o=opById(S.cur);$("#ttl").textContent=all?"Tutte le opere":(o?o.nome:"Opere FCIM");
   const k=S.tab;let h="";
   if(k==="avvisi"){
-   const hsrc=opLogo(all?"generale":(o?o.id:""));h+='<div class="hero'+(hsrc?" has-ava":"")+'">'+(hsrc?'<span class="hero-ava"><img src="'+hsrc+'" alt="Logo '+esc(all?"Famiglia del Cuore Immacolato di Maria":opShort(o?o.nome:""))+'"></span>':"")+'<div class="kick">La tua opera</div><h2>'+esc(all?"Tutte le opere":opShort(o?o.nome:""))+'</h2><p>Avvisi, appuntamenti e preghiere, sempre a portata di mano.</p><div class="row"><button class="pill" onclick="S.tab=\'eventi\';render();window.scrollTo(0,0)">Prossimi eventi</button>'+
+   const hsrc=opLogo(all?"generale":(o?o.id:""));h+='<div class="hero'+(hsrc?" has-ava":"")+'">'+(hsrc?'<span class="hero-ava" onclick="go(\'choose\')" style="cursor:pointer"><img src="'+hsrc+'" alt="Logo '+esc(all?"Famiglia del Cuore Immacolato di Maria":opShort(o?o.nome:""))+'"></span>':"")+'<div class="kick">La tua opera</div><h2 onclick="go(\'choose\')" style="cursor:pointer">'+esc(all?"Tutte le opere":opShort(o?o.nome:""))+'</h2><p>Avvisi, appuntamenti e preghiere, sempre a portata di mano.</p><div class="row"><button class="pill" onclick="S.tab=\'eventi\';render();window.scrollTo(0,0)">Prossimi eventi</button>'+
     (o&&safeUrl(o.sito)?'<a class="pill ghost" href="'+esc(o.sito)+'" target="_blank" rel="noopener">Sito dell\'opera</a>':'')+
     (o&&o.mail?'<a class="pill ghost" href="mailto:'+esc(o.mail)+'">Scrivi</a>':'')+
     '<button class="pill ghost" onclick="go(\'choose\')">Cambia opera</button></div></div>';
@@ -275,7 +277,8 @@ function home(m){const all=S.cur==="*",o=opById(S.cur);$("#ttl").textContent=all
   const L=S[k].filter(i=>forOp(i,S.cur));
   if(k==="preghiere"){h+='<div class="sec"><h3>Preghiere'+(all?"":" dell'opera")+'</h3></div>'+items(sortAv(L),k,all)+'<div class="sec"><h3>Le mie preghiere</h3><span>solo su questo telefono</span></div>'+mineH()}
   else{const ev=k==="eventi",nm=ev?"Eventi":"Avvisi";let loc=ev?sortEv(L):sortAv(L);if(ev&&!S.past)loc=loc.filter(i=>i.data>=today());
-   h+=stamp()+'<div class="sec"><h3>'+nm+' generali</h3></div>'+blk(k,loc.filter(isGen),"fcim");
+   const gl=loc.filter(isGen),gcount=gl.length+feedItems(k,"fcim").length,glogo=opLogo("generale");S.go=S.go||{};
+   h+=stamp()+'<details class="item gen"'+(S.go[k]?" open":"")+' ontoggle="S.go[\''+k+'\']=this.open"><summary><span class="ava logo">'+(glogo?'<img src="'+glogo+'" alt="">':"")+'</span><span class="bd"><b class="ttl">'+nm+' generali</b><span class="meta"><span>Famiglia del Cuore Immacolato di Maria'+(gcount?" · "+gcount:"")+'</span></span></span><span class="chev">›</span></summary><div class="genb">'+blk(k,gl,"fcim")+'</div></details>';
    const ops=all?S.opere:[o].filter(Boolean);
    ops.forEach(x=>{h+='<div class="sec"><h3>'+nm+' di '+esc(opShort(x.nome))+'</h3></div>'+blk(k,loc.filter(i=>!isGen(i)&&forOp(i,x.id)),x.id)});
    if(ev)h+='<div style="text-align:center;margin-top:6px"><button class="btn s" onclick="S.past=!S.past;render()">'+(S.past?"Solo prossimi":"Mostra anche passati")+'</button></div>';

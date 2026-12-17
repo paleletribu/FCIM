@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Libretto">
-<script>window.__MKB="Mk 21";</script>
+<script>window.__MKB="Mk 22";</script>
 <title>Libretto Francesco e Giacinta</title>
 <style>
 :root{--bg:#000;--card:#1c1c1c;--card2:#111;--pill:#262626;--tx:#fff;--sub:#9b9b9b;--ac:#f5a30b;--acbg:#4a4435;--hl:#3a3220;--nav:#262626}
@@ -1091,9 +1091,10 @@ const st={get(k,d){try{const v=localStorage.getItem('lb_'+k);return v===null?d:J
 let cfg={fs:st.get('fs',20),theme:st.get('theme','dark'),voice:st.get('voice',''),rate:st.get('rate',0.9),rub:st.get('rub',false),day:st.get('day',false),pg:st.get('pg',true),next:st.get('next',false)};
 let favs=st.get('favs',[]);
 const save=()=>{for(const k in cfg)st.set(k,cfg[k]);st.set('favs',favs)};
-function isLight(){return cfg.theme==='light'||(cfg.theme==='auto'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)}
+function appTema(){try{return JSON.parse(localStorage.getItem('tema'))}catch(e){return null}}
+function isLight(){const t=appTema();if(t==='light')return true;if(t==='dark')return false;return !!window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches}
 function applyTheme(){const l=isLight();document.body.classList.toggle('light',l);document.querySelector('meta[name=theme-color]').content=l?'#f4f1ea':'#000'}
-try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(cfg.theme==='auto')applyTheme()})}catch(e){}
+try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{applyTheme()})}catch(e){}
 applyTheme();
 /* helpers */
 const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -1218,7 +1219,7 @@ function infoView(){
  const vs=voices();
  return `<h1 class="pg">Impostazioni</h1>
  
- <div class="set"><label>Aspetto</label><div class="seg"><button data-th="auto" class="${cfg.theme==='auto'?'on':''}">Telefono</button><button data-th="dark" class="${cfg.theme==='dark'?'on':''}">Scuro</button><button data-th="light" class="${cfg.theme==='light'?'on':''}">Chiaro</button></div></div>
+ <div class="set"><label>Aspetto</label><p class="note" style="margin:6px 0 0">Segue il tema dell\'app: cambialo con il pulsante ◐ in alto nella pagina delle opere.</p></div>
  <div class="set"><label>Voce per la lettura</label><select id="vs"><option value="">Automatica (italiano)</option>${vs.map(v=>`<option value="${esc(v.name)}" ${cfg.voice===v.name?'selected':''}>${esc(v.name)} (${v.lang})</option>`).join('')}</select></div>
  <div class="set"><label>Velocità lettura: ${cfg.rate.toFixed(2)}×</label><input type="range" id="rt" min="0.5" max="1.5" step="0.05" value="${cfg.rate}"></div>
  <button class="tog ${cfg.pg?'on':''}" id="t0"><span>Gira le pagine (invece di scorrere)</span><i></i></button>
