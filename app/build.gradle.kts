@@ -7,8 +7,8 @@ android {
         applicationId = "it.paleletribu.opere"
         minSdk = 28
         targetSdk = 35
-        versionCode = 22
-        versionName = "Mk 36"
+        versionCode = 23
+        versionName = "Mk 37"
     }
     signingConfigs {
         create("mia") {

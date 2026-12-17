@@ -97,7 +97,7 @@ class MainActivity : ComponentActivity() {
                         out.write(h.toByteArray(Charsets.UTF_8)); out.write(kv.getString(1).toByteArray(Charsets.UTF_8)); out.write("\r\n".toByteArray())
                     }
                     out.write(("--" + conf + "--\r\n").toByteArray())
-                    val c = URL(CMS + "desk.php").openConnection() as HttpURLConnection
+                    val c = URL(CMS + "desk.php?m=36&mi=13&idNews=" + id).openConnection() as HttpURLConnection
                     c.connectTimeout = 20000; c.readTimeout = 40000; c.instanceFollowRedirects = false
                     c.setRequestProperty("User-Agent", "Mozilla/5.0 (Android) Opere")
                     c.setRequestProperty("Cookie", cmsCookie.entries.joinToString("; ") { it.key + "=" + it.value })
