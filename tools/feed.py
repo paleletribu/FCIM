@@ -139,7 +139,6 @@ def main():
     for sid, base in SITI.items():
         st, home = get(base + "/")
         if not home: continue
-        siti_ok.add(sid)
         L = links(base, home, anyhost=(sid == "fcim"))
         if sid == "fcim":   # eventi generali: collegamenti della home verso /eventi/...-id
             for u in L:
@@ -156,6 +155,9 @@ def main():
             for u in links(base, pg):
                 m = re.match(r"https?://[^/]+/([a-z0-9-]+)/([a-z0-9_.-]*?-(\d{2,6}))$", u, re.I)
                 if m: voci[u] = (m.group(1).lower(), int(m.group(3)))
+        if not voci:
+            print("SITO SENZA VOCI", sid, len(home), home[:150].replace("\n", " "), file=sys.stderr); continue
+        siti_ok.add(sid)
         ordine = sorted(voci.items(), key=lambda kv: -kv[1][1])
         eventi = [x for x in ordine if "event" in x[1][0]]
         altri = [x for x in ordine if "event" not in x[1][0]]
@@ -169,9 +171,14 @@ def main():
         if st == "gone": return u, None
         if st == "err" or not d: return u, prev.get(u)
         v = voce(sid, kind, sid == "fcim", u, d)
-        return u, v            # senza titolo = pagina vuota = tolta
+        if v is None:
+            print("PAGINA SENZA TITOLO", u, len(d), d[:120].replace("\n", " "), file=sys.stderr)
+            return u, (None if sid in siti_ok else prev.get(u))   # tolta solo se il sito risponde bene
+        return u, v
     with ThreadPoolExecutor(8) as ex: risultati = list(ex.map(lavora, list(cand)))
     out = [v for u, v in risultati if v]
+    if len(prev) >= 10 and len(out) < len(prev) * 0.5:
+        print("TROPPE VOCI PERSE: lascio il feed com'era", len(out), "<", len(prev), file=sys.stderr); return
     vecchio = (datetime.date.today() - datetime.timedelta(days=180)).isoformat()
     out = [i for i in out if not (i["kind"] == "eventi" and i["date"] and max(i["date"]) < oggi)
            and not (i["kind"] == "eventi" and not i["date"] and i.get("pub") and i["pub"] < vecchio)]
