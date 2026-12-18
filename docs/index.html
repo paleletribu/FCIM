@@ -126,10 +126,15 @@ details.item.fi summary{align-items:flex-start}
 .fi .when{display:flex;gap:12px;font-size:12.5px;color:var(--mut);flex-wrap:wrap;margin-top:3px}
 .gen .genb{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}.gen>summary .meta{font-size:12.5px;color:var(--mut)}
 .hidden{display:none!important}
+#tut{position:fixed;inset:0;z-index:99;display:none}
+#tut .hole{position:absolute;border:3px solid #fff;border-radius:22px;box-shadow:0 0 0 100vmax rgba(60,60,60,.82);transition:all .25s;pointer-events:none}
+#tut .box{position:absolute;left:14px;right:14px;background:#fff;color:#222;border-radius:18px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#tut .box b{display:block;font-size:17px;margin-bottom:6px}#tut .box p{margin:0 0 14px;font-size:14.5px;line-height:1.4}
+#tut .bt{display:flex;gap:8px;justify-content:space-between;align-items:center}#tut .bt button{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;background:#eee;color:#222}#tut .bt .nx{background:#d06a2d;color:#fff}#tut .bt .sk{background:none;color:#666}
 </style></head><body>
 <header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo" id="hlogo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="tm" title="Tema" aria-label="Tema">◐</button><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 44</footer>
+<footer>CxAdGeM_Fp · Mk 45</footer>
 <nav class="bottomnav hidden" id="bnav">
  <button data-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>Avvisi<span class="dot"></span></button>
  <button data-tab="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventi<span class="dot"></span></button>
@@ -220,7 +225,7 @@ function chooseV(m){$("#ttl").textContent="Opere FCIM";
   m.innerHTML='<div class="hello"><div class="kick">Benvenuto</div><h2>Qual è la<br>tua opera?</h2><p>Sceglila una volta: vedrai i suoi avvisi, gli eventi e le preghiere, più quelli generali della Famiglia.</p></div><div class="grid">'+
   '<button class="opera" onclick="pick(\'*\')">'+((typeof OPLOGO!=="undefined"&&OPLOGO.generale)?'<span class="ava logo"><img src="'+OPLOGO.generale+'" alt="Logo Famiglia del Cuore Immacolato di Maria"></span>':'<span class="ava" style="background:#17524b">✦</span>')+'<span><b>Tutte le opere</b><span class="sub">Avvisi generali <i>›</i></span></span></button>'+
   '<button class="opera" onclick="libOpen()"><span class="ava" style="height:40px;background:linear-gradient(135deg,#e8a04c,#d06a2d)"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff7ea" stroke-width="1.6"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><span><b>Libretto</b><span class="sub">Preghiere <i>›</i></span></span></button>'+
-  S.opere.map(o=>'<button class="opera" onclick="pick(\''+esc(o.id)+'\')">'+((typeof OPLOGO!=="undefined"&&OPLOGO[o.id])?'<span class="ava logo"><img src="'+OPLOGO[o.id]+'" alt="Logo '+esc(opShort(o.nome))+'"></span>':'<span class="ava" style="background:'+(OPCOL[o.id]||"#17524b")+'">'+esc(opInit(o.nome))+'</span>')+'<span><b>'+esc(opShort(o.nome))+'</b><span class="sub">Opera FCIM <i>›</i></span></span></button>').join("")+'</div>'}
+  S.opere.map(o=>'<button class="opera" onclick="pick(\''+esc(o.id)+'\')">'+((typeof OPLOGO!=="undefined"&&OPLOGO[o.id])?'<span class="ava logo"><img src="'+OPLOGO[o.id]+'" alt="Logo '+esc(opShort(o.nome))+'"></span>':'<span class="ava" style="background:'+(OPCOL[o.id]||"#17524b")+'">'+esc(opInit(o.nome))+'</span>')+'<span><b>'+esc(opShort(o.nome))+'</b><span class="sub">Opera FCIM <i>›</i></span></span></button>').join("")+'</div><p style="text-align:center;margin:6px 0 18px"><button class="btn s" onclick="tutStart(true)">Rivedi il tutorial</button></p>'}
 function pick(id){S.cur=id;LS.s("myop",id);S.view="home";render()}
 function openLib(){S.view="home";libOpen()}
 function items(list,kind,full){if(!list.length)return'<div class="empty">Niente da mostrare</div>';
@@ -547,8 +552,25 @@ addEventListener("popstate",e=>{const st=e.state&&e.state.v;if(ZOOM_ON){zoomClos
     else if(S.view==="home"&&st==="sub"){history.back();return}
     else S.view="home";
     render()});
+
+// ===== TUTORIAL =====
+const TUT=[
+ {q:".grid .opera",t:"Scegli la tua opera",d:"Toccala una volta sola: l'app la ricorda e ti mostra i suoi avvisi, eventi e preghiere. «Tutte le opere» mostra gli avvisi generali della Famiglia."},
+ {q:".grid .opera:nth-child(2)",t:"Libretto di preghiera",d:"Le preghiere di Francesco e Giacinta, sempre a portata di mano."},
+ {q:"#tm",t:"Tema",d:"Cambia tra scuro, chiaro e automatico (come il telefono)."},
+ {q:"#upd",t:"Aggiorna",d:"Ricarica gli avvisi dal sito e controlla se c'è una nuova versione dell'app."},
+ {q:"#acc",t:"Accedi",d:"Se gestisci gli eventi della tua opera, entra con le credenziali del sito fcim.it: potrai pubblicare, modificare ed eliminare. Con «Ricordami» rientri con impronta o PIN."}
+];
+let TUTI=0;
+function tutStart(force){if(!force&&LS.g("tut"))return;if(S.view!=="choose"){S.view="choose";render()}TUTI=0;let d=$("#tut");if(!d){d=document.createElement("div");d.id="tut";document.body.appendChild(d)}d.style.display="block";scrollTo(0,0);tutShow()}
+function tutEnd(){LS.s("tut","1");const d=$("#tut");if(d)d.style.display="none"}
+function tutShow(){const st=TUT[TUTI],e=document.querySelector(st.q),d=$("#tut");if(!e){if(TUTI<TUT.length-1){TUTI++;return tutShow()}return tutEnd()}
+ const r=e.getBoundingClientRect(),pad=6;
+ d.innerHTML='<div class="hole" style="left:'+(r.left-pad)+'px;top:'+(r.top-pad)+'px;width:'+(r.width+2*pad)+'px;height:'+(r.height+2*pad)+'px"></div><div class="box" id="tbox"><b>'+st.t+'</b><p>'+st.d+'</p><div class="bt"><button class="sk" onclick="tutEnd()">Salta</button><span style="display:flex;gap:8px">'+(TUTI?'<button onclick="TUTI--;tutShow()">Indietro</button>':'')+'<button class="nx" onclick="'+(TUTI<TUT.length-1?'TUTI++;tutShow()':'tutEnd()')+'">'+(TUTI<TUT.length-1?"Avanti":"Fine")+'</button></span></div></div>';
+ const b=$("#tbox");if(r.top>innerHeight/2)b.style.top="auto",b.style.bottom=(innerHeight-r.top+pad+14)+"px";else b.style.top=(r.bottom+pad+14)+"px"}
+addEventListener("resize",()=>{const d=$("#tut");if(d&&d.style.display==="block")tutShow()});
 LS.s("auth",null);LS.s("pre",null);
-render();load().then(render);
+render();load().then(render);setTimeout(()=>{if(!LS.g("tut")&&S.view==="choose")tutStart()},700);
 FEED=LS.g("feed");if(FEED)render();loadFeed();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-(LS.g("feedt")||0)>3e5)loadFeed()});addEventListener("online",loadFeed);
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
