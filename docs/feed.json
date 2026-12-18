@@ -1,5 +1,5 @@
 {
-"aggiornato": "2026-12-17T21:11Z",
+"aggiornato": "2026-12-18T01:00Z",
 "items": [
 {
 "site": "aracaju",
@@ -645,6 +645,21 @@
 {
 "site": "fcim",
 "kind": "avvisi",
+"id": 4109,
+"titolo": "III giorno della NOVENA DI NATALE",
+"sub": "Il Natale con gli occhi del presepe: la Stella Cometa",
+"url": "https://fcim.it/sussidi-e-riflessioni/iii-giorno-della-novena-di-natale-4109",
+"img": "https://www.fcim.it/cms/sw_images/news/NOVENANATALE6537.jpg",
+"testo": "Il Natale con gli occhi del presepe: la Stella Cometa",
+"corpo": "di P. Abram Simpatia icms\nLa nascita di Gesù nella piccola borgata di Betlemme, è un evento che non riguarda solo gli “addetti ai lavori”, ossia il popolo dell’Alleanza, ma coinvolge tutti i popoli.\nSan Matteo, nel suo Vangelo, ci informa che una stella si sposta dal firmamento per indicare a popoli stranieri il luogo dove nascerà il Re. Il cosmo al servizio di Dio.\nPapa Benedetto XVI, nel libro sull’infanzia di Gesù, sottolinea che non è la stella a determinare il destino del Bambino, al contrario, è Gesù che guida la stella. Nel mondo antico, come purtroppo ancora oggi, si credeva che gli astri governassero la vita degli uomini. Il Papa spiega che con la venuta di Gesù c’è la svolta: tutto il cosmo è al servizio della Salvezza che il Padre ha realizzato in Cristo. Con la nascita in un corpo umano del Figlio stesso di Dio, l’uomo è rivestito di una grandezza tale che supera ogni cosa creata.\nOgni uomo dunque, anche chi non è stato raggiunto dall’annuncio della Buona Notizia, può trovare Dio se lo cerca sinceramente. Alzando lo sguardo dalla terra al Cielo, nella ricerca della verità, quest’uomo vedrà che tutto parla di Dio.\n.",
+"pub": "2026-12-18",
+"date": [],
+"luogo": "",
+"ora": ""
+},
+{
+"site": "fcim",
+"kind": "avvisi",
 "id": 4108,
 "titolo": "Santa Chiara e il miracolo del Natale",
 "sub": "Quando il Bambino Gesù accese la luce della gioia",
@@ -866,6 +881,25 @@
 "date": [
 "2026-12-16",
 "2026-12-24"
+],
+"luogo": "",
+"ora": ""
+},
+{
+"site": "fcim",
+"kind": "eventi",
+"id": 400,
+"titolo": "Retiro para Famílias",
+"sub": "20 Dezembro 2026",
+"url": "https://www.operafatima.pt/eventi/retiro-para-familias-400",
+"img": "https://www.fcim.it/cms/sw_images/eventi/CopiadiCopiadiRetiro57879.png",
+"testo": "20 Dezembro 2026",
+"corpo": "Regione: Obra FCIM Fátima\nCitta: Fatima\nIndirizzo: rua da Salgueira Moita Redonda\nDia: 29 Novembro 2026\nDia: 25 Outubro 2026\nEis o programa\n10.00 horas Encontro PONTUAL\n10.30 horas Meditação (p. Luigi icms)\n11.30 horas Exposiçaõ Santissimo e oração Pessoal\n(estão 4 sacerdotes disponíveis para as confissões)\n12.30 horas terço e benção Eucaristica\nalmoço partilhado (cada um leva a sua comida)\n15.00 horas na sala vídeo antiga: Testemunho\npadre Pedro Coitinho (exorcista) e Ivone Marto\n17.00 horas Santa Missa (p. Alberto)\nPrograma crianças\n10.00 Orações da manhã e Meditação sobre as parábolas (Irmã Paola)\n11.15 horas Confissões\nJogos\n12.30 Terço\n15.00 Visita a Nossa Senhora na capelinha\nJogos\n17.00 Santa Missa com os pais\n.",
+"pub": "",
+"date": [
+"2026-10-25",
+"2026-11-29",
+"2026-12-20"
 ],
 "luogo": "",
 "ora": ""
