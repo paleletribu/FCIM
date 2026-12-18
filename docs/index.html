@@ -129,7 +129,7 @@ details.item.fi summary{align-items:flex-start}
 </style></head><body>
 <header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo" id="hlogo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="tm" title="Tema" aria-label="Tema">◐</button><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 39</footer>
+<footer>CxAdGeM_Fp · Mk 40</footer>
 <nav class="bottomnav hidden" id="bnav">
  <button data-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>Avvisi<span class="dot"></span></button>
  <button data-tab="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventi<span class="dot"></span></button>
@@ -321,6 +321,38 @@ function cmsIn(){const u=$("#cu").value.trim(),w=$("#cw").value;if(!u||!w)return
   window.cmsEsito=(ok,msg)=>{const f=$("#cw");if(f)f.value="";if(ok){S.cms=true;toast("Sei dentro");render()}else{const bb=$("#cb");if(bb){bb.disabled=false;bb.textContent="Entra"}toast(msg||"Accesso non riuscito")}};
   try{window.OpereNative.cmsLogin(u,w)}catch(e){window.cmsEsito(false,"Accesso non disponibile")}}
 function cmsOut(){try{window.OpereNative&&window.OpereNative.cmsEsci&&window.OpereNative.cmsEsci()}catch(e){}S.cms=false;CMS_IMG="";render()}
+/* Immagini e PDF sul sito */
+let CMS_PDF=[],CMS_MD={img:[],files:[],conf:"",loading:true,busy:false};
+const cmsMB=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=()=>rej(new Error("File non leggibile"));r.readAsDataURL(f)});
+function cmsCover(u){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const W=900,H=530,c=document.createElement("canvas");c.width=W;c.height=H;const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;c.getContext("2d").drawImage(im,(W-w)/2,(H-h)/2,w,h);res(c.toDataURL("image/jpeg",.85).split(",")[1])};im.onerror=()=>rej(new Error("Immagine non leggibile"));im.src=u})}
+async function cmsUpImg(id,u){const b=await cmsCover(u),r=await cmsP("cmsUp","img",String(id),"foto.jpg","",b);let j;try{j=JSON.parse(r)}catch(e){throw new Error("Risposta del sito non valida (immagine)")}
+  const f=(j.filesImage||[])[0];if(!f||!f.name)throw new Error("Il sito non ha accettato l’immagine");
+  const o=[["idElemento",id],["nomeFile",f.name],["cartella","sw_images/eventi/"],["tipo","eventi"],["viewPortW",900],["viewPortH",530],["imageW",900],["imageH",530],["imageX",0],["imageY",0],["selectorX",0],["selectorY",0],["selectorW",900],["selectorH",530]].map(a=>[a[0],String(a[1])]);
+  const t=await cmsP("cmsAjax","moduli/036eventi/ajax/resize_and_crop.php",JSON.stringify(o));if(String(t).trim()!=="1")throw new Error("Il sito non ha completato l’immagine")}
+async function cmsUpPdf(id,p){const r=await cmsP("cmsUp","pdf",String(id),p.nome,p.titolo,p.b64);let j;try{j=JSON.parse(r)}catch(e){throw new Error("Risposta del sito non valida (PDF)")}if(!(j.files||[])[0])throw new Error("Il sito non ha accettato il PDF «"+p.titolo+"»")}
+async function cmsPdfFile(inp,tit){const f=inp.files&&inp.files[0];if(!f)throw new Error("Scegli un PDF");if(!/pdf$/i.test(f.type||f.name))throw new Error("Scegli un file PDF");if(f.size>12*1024*1024)throw new Error("PDF troppo grande (massimo 12 MB)");
+  const d=await cmsMB(f);return{nome:f.name,titolo:(tit||"").trim()||f.name.replace(/\.pdf$/i,""),b64:d.split(",")[1]||"",kb:Math.round(f.size/1024)}}
+/* nel modulo del nuovo evento */
+async function cmsPdfAdd(){try{const p=await cmsPdfFile($("#cpf"),($("#cpt")||{}).value);CMS_PDF.push(p);$("#cpf").value="";$("#cpt").value="";cmsPdfShow()}catch(e){toast(e.message)}}
+function cmsPdfShow(){const d=$("#cpl");if(d)d.innerHTML=CMS_PDF.map((p,i)=>'<div class="mut" style="margin:4px 0">📎 '+esc(p.titolo)+' ('+p.kb+' KB) <a href="#" onclick="CMS_PDF.splice('+i+',1);cmsPdfShow();return false">togli</a></div>').join("")}
+/* nella modifica: elenco e azioni immediate sul sito */
+const cmsDoc=h=>new DOMParser().parseFromString(h,"text/html");
+async function cmsMdLoad(){CMS_MD.loading=true;cmsMdShow();const id=CMS_ED&&CMS_ED.id;if(!id)return;
+  try{const hi=await cmsP("cmsAjax","moduli/036eventi/ajax/_getImages.php",JSON.stringify([["idElemento",String(id)],["__tipo","eventi"]])),hf=await cmsP("cmsAjax","moduli/036eventi/ajax/_getFiles.php",JSON.stringify([["idElemento",String(id)],["__tipo","eventi"]]));
+    CMS_MD.img=[...cmsDoc(hi).querySelectorAll('li[id^="riga_"]')].map(li=>({id:li.id.replace("riga_",""),src:(li.querySelector("img")||{}).src||""}));
+    let hh="";try{hh=JSON.parse(hf).html||""}catch(e){hh=hf}
+    CMS_MD.files=[...cmsDoc(hh).querySelectorAll('tr[id^="riga_"]')].map(tr=>({id:tr.id.replace("riga_",""),t:((tr.querySelector('input[id^="attach_"]')||{}).value)||"",u:((tr.querySelector('a[href*="sw_files"]')||{}).href)||""}));
+    CMS_MD.loading=false}catch(e){CMS_MD.loading=false;toast(e.message||"Errore")}cmsMdShow()}
+function cmsMdShow(){const d=$("#cmed");if(!d)return;const m=CMS_MD;if(m.loading){d.innerHTML='<div class="mut">Carico immagini e allegati…</div>';return}
+  const del=(k,id)=>m.conf===k+id?'<button class="btn" style="background:#b3261e" onclick="cmsMdDel(\''+k+'\','+id+')">Sì, elimina</button><button class="btn s" onclick="CMS_MD.conf=\'\';cmsMdShow()">No</button>':'<button class="btn s" onclick="CMS_MD.conf=\''+k+id+'\';cmsMdShow()">Elimina…</button>';
+  d.innerHTML='<label>Immagini</label>'+(m.img.length?m.img.map(i=>'<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><img src="'+esc(i.src)+'" alt="" style="width:96px;border-radius:8px">'+del("i",i.id)+'</div>').join(""):'<div class="mut">Nessuna immagine</div>')+
+   '<input id="mdi" type="file" accept="image/*"><button class="btn s" '+(m.busy?'disabled':'')+' onclick="cmsMdImg()">Carica immagine</button>'+
+   '<label>Allegati PDF</label>'+(m.files.length?m.files.map(f=>'<div style="margin:6px 0"><b>'+esc(f.t||"Allegato")+'</b> '+del("f",f.id)+'</div>').join(""):'<div class="mut">Nessun allegato</div>')+
+   '<input id="mdt" placeholder="Titolo dell’allegato (facoltativo)"><input id="mdf" type="file" accept="application/pdf"><button class="btn s" '+(m.busy?'disabled':'')+' onclick="cmsMdPdf()">Carica PDF</button><div class="mut" style="margin-top:6px">Immagini e PDF si applicano subito sul sito, senza premere Salva.</div>'}
+async function cmsMdImg(){const f=($("#mdi")||{}).files;if(!f||!f[0])return toast("Scegli un’immagine");if(!/^image\//.test(f[0].type))return toast("Scegli un’immagine");CMS_MD.busy=true;toast("Carico l’immagine…");
+  try{await cmsUpImg(CMS_ED.id,await cmsMB(f[0]));toast("Immagine caricata ✓")}catch(e){toast(e.message||"Errore")}CMS_MD.busy=false;await cmsMdLoad()}
+async function cmsMdPdf(){CMS_MD.busy=true;toast("Carico il PDF…");try{const p=await cmsPdfFile($("#mdf"),($("#mdt")||{}).value);await cmsUpPdf(CMS_ED.id,p);toast("PDF caricato ✓")}catch(e){toast(e.message||"Errore")}CMS_MD.busy=false;await cmsMdLoad()}
+async function cmsMdDel(k,id){CMS_MD.conf="";try{await cmsP("cmsAjax","moduli/036eventi/ajax/"+(k==="i"?"_deleteImages":"_deleteFiles")+".php",JSON.stringify([["idElemento",String(CMS_ED.id)],["idFile",String(id)],["__tipo","eventi"]]));toast("Eliminato")}catch(e){toast(e.message||"Errore")}await cmsMdLoad()}
 /* Eventi già sul sito: elenco, ricerca, eliminazione con doppia conferma */
 let CMS_EV=null,CMS_FLT="tutti",CMS_Q="",CMS_DEL="";
 function cmsParse(html){const d=new DOMParser().parseFromString(html,"text/html"),out=[];
@@ -356,7 +388,7 @@ function cmsFormPairs(html){const d=new DOMParser().parseFromString(html,"text/h
 const cmsVal=(p,n)=>{const x=p.find(a=>a[0]===n);return x?x[1]:""};
 async function cmsApriEv(id){CMS_ED={id,loading:true};go("cmsed");
   try{const h=await cmsP("cmsGet","desk.php?m=36&mi=13&idNews="+id),p=cmsFormPairs(h);if(!p)throw new Error("Modulo non riconosciuto");
-    CMS_ED={id,pairs:p,sedi:cmsSediOpts(h)};if(S.view==="cmsed")render()}
+    CMS_ED={id,pairs:p,sedi:cmsSediOpts(h)};CMS_MD={img:[],files:[],conf:"",loading:true,busy:false};if(S.view==="cmsed"){render();cmsMdLoad()}}
   catch(e){CMS_ED=null;toast(e.message||"Errore");go("cmsli");cmsCarica()}}
 function cmsSediOpts(h){const d=new DOMParser().parseFromString(h,"text/html"),o=[];d.querySelectorAll('select[name^="elementi_"] option').forEach(x=>{const sc=(x.parentNode.name||"").indexOf("elementi_scelti")===0;const k=o.find(y=>y[0]===x.value);if(k){if(sc)k[2]=true}else o.push([x.value,(x.textContent||"").trim(),sc])});return o.sort((a,b)=>a[1].localeCompare(b[1]))}
 const cmsPid=p=>p.map(a=>(/^evt_settimanale_da\[(\d+)\]$/.exec(a[0])||[])[1]).filter(Boolean).sort((x,y)=>x-y);
@@ -372,7 +404,7 @@ function cmsedV(m){if(!S.cms){S.view="login";return loginV(m)}$("#ttl").textCont
    '<label>Sedi</label><div class="chips">'+CMS_ED.sedi.filter(x=>x[2]||CMS_SEDI.some(y=>y[0]===x[0])).map(x=>'<label><input class="ese" type="checkbox" value="'+esc(x[0])+'"'+(sc.has(x[0])?" checked":"")+'>'+esc(x[1])+'</label>').join("")+'</div>'+
    '<label>Pubblica dal</label><input id="ep" type="date" value="'+esc(cmsDt(cmsVal(p,"data_inizio_pubblicazione")))+'"><label>Pubblica fino al (vuoto = senza scadenza)</label><input id="eq" type="date" value="'+esc(cmsDt(cmsVal(p,"data_fine_pubblicazione")))+'">'+
    '<label>Mostra in evidenza</label><select id="ev"><option value="si"'+(cmsVal(p,"show_news")==="si"?" selected":"")+'>Sì</option><option value="no"'+(cmsVal(p,"show_news")==="si"?"":" selected")+'>No</option></select>'+
-   '<div class="mut" style="margin:8px 0">Immagini e PDF per ora si cambiano dal sito.</div></div>'+
+   '<div id="cmed"></div></div>'+
    '<div id="cres"></div>'+
    (CMS_ED.saving?'<div class="empty">Salvo sul sito…</div>':'<button class="btn" onclick="cmsEdConf()">Salva sul sito…</button><button class="btn s" onclick="go(\'cmsli\');cmsCarica()">Torna all’elenco</button>')}
 function cmsEdLeggi(){const g=i=>($("#"+i)||{}).value||"";const pid=cmsPid(CMS_ED.pairs);return{t:g("et").trim(),s:g("es").trim(),a:g("ea").trim(),x:g("ex"),pd:pid.map(k=>[k,g("edd"+k),g("eda"+k)]),ng:g("ng"),nf:g("nf"),nr:g("nr"),nn:+g("nn")||0,c:g("ec").trim(),i:g("ei").trim(),sedi:[...document.querySelectorAll(".ese:checked")].map(x=>x.value),pi:g("ep"),pf:g("eq"),ev:g("ev")}}
@@ -394,7 +426,7 @@ async function cmsEdGo(){const e=CMS_ED.nuovo,id=CMS_ED.id,U="desk.php?m=36&mi=1
     const h=await cmsP("cmsGet",U),q=cmsFormPairs(h)||[],np=cmsPid(q).filter(k=>cmsVal(q,"evt_settimanale_da["+k+"]")).length,sedi=q.filter(a=>a[0]==="elementi_scelti_array[]").length;
     const ok=cmsVal(q,"titolo[it]")===e.t&&cmsVal(q,"sottotitolo[it]")===e.s&&sedi===e.sedi.length&&np===e.pd.length+e.nuove.length;
     CMS_ED={id,pairs:q,sedi:cmsSediOpts(h)};CMS_EV=null;
-    if(S.view==="cmsed"){render();$("#cres").innerHTML=ok?'<div class="card"><b>✓ Salvato e ricontrollato sul sito</b></div>':'<div class="note" style="border-color:var(--err)">Il sito ha risposto ma alcuni dati non coincidono: controlla l’evento sul sito.</div>'}
+    if(S.view==="cmsed"){render();cmsMdShow();$("#cres").innerHTML=ok?'<div class="card"><b>✓ Salvato e ricontrollato sul sito</b></div>':'<div class="note" style="border-color:var(--err)">Il sito ha risposto ma alcuni dati non coincidono: controlla l’evento sul sito.</div>'}
     toast(ok?"Salvato sul sito ✓":"Controlla: dati non coincidenti")}
   catch(x){CMS_ED.saving=false;render();toast((x&&x.message)||"Errore");const c=$("#cres");if(c)c.innerHTML='<div class="note" style="border-color:var(--err)"><b>Non è andata a buon fine.</b> '+esc((x&&x.message)||"")+' Controlla l’evento prima di riprovare.</div>'}}
 /* Invio vero al sito: crea l'evento (passo 1), poi sedi, date, periodi e pubblicazione (passo 2) */
@@ -407,7 +439,7 @@ function cmsStato(t){const c=$("#cres");if(c)c.innerHTML='<div class="note">'+es
 function cmsInvConf(){const b=cmsBozza(),er=[];if(!(b.sedi||[]).length)er.push("scegli almeno una sede");if(!b.titolo)er.push("manca il titolo");if(!b.giorno)er.push("manca il giorno");if(b.fine&&b.giorno&&b.fine<b.giorno)er.push("la fine è prima dell’inizio");if(b.pubA&&b.pubDa&&b.pubA<b.pubDa)er.push("la pubblicazione finisce prima di iniziare");
   if(er.length){$("#cres").innerHTML='<div class="note" style="border-color:var(--err)"><b>Da correggere:</b> '+esc(er.join("; "))+'.</div>';return}
   const sede=b.sedi.map(i=>(CMS_SEDI.find(x=>x[0]===i)||[])[1]).filter(Boolean).join(", "),pe=cmsPeriodi(b);
-  $("#cres").innerHTML='<div class="card"><b>Pubblico sul sito fcim.it?</b><div style="margin:6px 0"><b>'+esc(b.titolo)+'</b><div class="mut">'+esc(pe.map(x=>x[0]+(x[1]!==x[0]?"–"+x[1]:"")).join(", "))+' · Sedi: '+esc(sede)+'</div><div class="mut">Online dal '+esc(cmsD(b.pubDa)||"subito")+(b.pubA?" al "+esc(cmsD(b.pubA)):" senza scadenza")+'</div></div>'+(b.img?'<div class="mut">L’immagine per ora non viene inviata: si aggiunge dopo.</div>':'')+'<button class="btn" id="cinv" onclick="cmsInvia()">Sì, pubblica</button><button class="btn s" onclick="$(\'#cres\').innerHTML=\'\'">Annulla</button></div>'}
+  $("#cres").innerHTML='<div class="card"><b>Pubblico sul sito fcim.it?</b><div style="margin:6px 0"><b>'+esc(b.titolo)+'</b><div class="mut">'+esc(pe.map(x=>x[0]+(x[1]!==x[0]?"–"+x[1]:"")).join(", "))+' · Sedi: '+esc(sede)+'</div><div class="mut">Online dal '+esc(cmsD(b.pubDa)||"subito")+(b.pubA?" al "+esc(cmsD(b.pubA)):" senza scadenza")+'</div></div>'+((b.img||CMS_PDF.length)?'<div class="mut">Con l’evento invio anche '+(b.img?'1 immagine':'')+(b.img&&CMS_PDF.length?' e ':'')+(CMS_PDF.length?CMS_PDF.length+' PDF':'')+'.</div>':'')+'<button class="btn" id="cinv" onclick="cmsInvia()">Sì, pubblica</button><button class="btn s" onclick="$(\'#cres\').innerHTML=\'\'">Annulla</button></div>'}
 async function cmsInvia(){const b=cmsBozza(),bt=$("#cinv");if(bt){bt.disabled=true}let id=0;
   try{cmsStato("1/4 · Creo l’evento sul sito…");
     const l0=cmsIds(await cmsP("cmsGet","desk.php?m=36&mi=11"));
@@ -433,8 +465,9 @@ async function cmsInvia(){const b=cmsBozza(),bt=$("#cinv");if(bt){bt.disabled=tr
     const sedi=q.filter(a=>a[0]==="elementi_scelti_array[]").map(a=>a[1]),np=q.filter(a=>/^evt_settimanale_da\[\d+\]$/.test(a[0])&&a[1]).length;
     const ok=cmsVal(q,"titolo[it]")===b.titolo&&np===per.length&&sedi.length===b.sedi.length;
     if(!ok)throw new Error("Evento #"+id+" creato, ma i dati sul sito non coincidono: aprilo da “Eventi sul sito”");
-    LS.s("bozzaev",null);CMS_EV=null;
-    $("#cres").innerHTML='<div class="card"><b>✓ Pubblicato sul sito (evento #'+id+')</b><div class="mut" style="margin:4px 0 8px">Controllato: titolo, '+np+' data/e e '+sedi.length+' sede/i.</div><button class="btn" onclick="go(\'cmsli\');cmsCarica()">Vedi negli eventi sul sito</button></div>';toast("Evento pubblicato")}
+    let extra="";if(b.img||CMS_PDF.length){cmsStato("5/5 · Carico immagine e PDF…");const er=[];if(b.img){try{await cmsUpImg(id,b.img)}catch(e){er.push(e.message)}}for(const pf of CMS_PDF){try{await cmsUpPdf(id,pf)}catch(e){er.push(e.message)}}if(er.length)extra=' ⚠ '+er.join("; ")+' (riprova da Modifica).'}
+    LS.s("bozzaev",null);CMS_PDF=[];CMS_EV=null;
+    $("#cres").innerHTML='<div class="card"><b>✓ Pubblicato sul sito (evento #'+id+')</b><div class="mut" style="margin:4px 0 8px">Controllato: titolo, '+np+' data/e e '+sedi.length+' sede/i.'+esc(extra)+'</div><button class="btn" onclick="go(\'cmsli\');cmsCarica()">Vedi negli eventi sul sito</button></div>';toast("Evento pubblicato")}
   catch(e){const m=e&&e.message||"Errore";$("#cres").innerHTML='<div class="note" style="border-color:var(--err)"><b>Non è andata a buon fine.</b> '+esc(m)+(id&&!/#\d+/.test(m)?" (l’evento #"+id+" è stato creato ma è incompleto: aprilo da “Eventi sul sito”)":"")+'</div>'}}
 /* Bozza evento per il CMS (solo prova: nessun invio) */
 let CMS_IMG="";
@@ -444,13 +477,13 @@ function cmsBozza(){const g=i=>($("#"+i)||{}).value||"";return{titolo:g("ct").tr
 function cmsPayload(b){const o={"titolo[it]":b.titolo,"sottotitolo[it]":b.sottotitolo,"abstract[it]":b.abstract,"testo[it]":b.testo,"data_inizio":cmsD(b.giorno),"data_fine":cmsD(b.fine||b.giorno),"tipo_data":b.fine&&b.fine!==b.giorno?"Intervallo":"Singolo","citta[it]":b.citta,"indirizzo[it]":b.indirizzo,"sedi":(b.sedi||[]).join(","),"periodi":cmsPeriodi(b).map(x=>x[0]+(x[1]!==x[0]?"-"+x[1]:"")).join(" | "),"inizio_pubblicazione":cmsD(b.pubDa),"fine_pubblicazione":cmsD(b.pubA),"in_evidenza":b.evidenza==="1"?"Si":"No","lingue":"it","immagine":b.img?"1 foto":"nessuna"};return o}
 function cmsevV(m){if(!S.cms){S.view="login";return loginV(m)}$("#ttl").textContent="Nuovo evento";const b=LS.g("bozzaev")||{};CMS_IMG=b.img||"";
   const v=k=>esc(b[k]||"");
-  m.innerHTML='<div class="card"><div class="note">Compila e premi “Invia al sito…”: prima di pubblicare ti mostro il riepilogo. Immagine e PDF arrivano dopo.</div>'+
+  m.innerHTML='<div class="card"><div class="note">Compila e premi “Invia al sito…”: prima di pubblicare ti mostro il riepilogo. Immagine e PDF vengono inviati con l’evento (i PDF non restano nella bozza).</div>'+
   '<label>Titolo *</label><input id="ct" value="'+v("titolo")+'">'+
   '<label>Sottotitolo</label><input id="cs" value="'+v("sottotitolo")+'">'+
   '<label>Riassunto breve (max 120 caratteri) <span id="cn" class="mut"></span></label><textarea id="ca" rows="2" maxlength="120">'+v("abstract")+'</textarea>'+
   '<label>Testo completo</label><textarea id="cx" rows="7">'+v("testo")+'</textarea>'+
   '<label>Immagine</label><input id="cim" type="file" accept="image/*" onchange="cmsImg(this)"><div id="cimp"></div>'+
-  '<label>Giorno *</label><input id="cg" type="date" value="'+v("giorno")+'">'+
+  '<label>Allegati PDF (si inviano con l’evento)</label><input id="cpt" placeholder="Titolo dell’allegato (facoltativo)"><input id="cpf" type="file" accept="application/pdf"><button class="btn s" onclick="cmsPdfAdd()">Aggiungi PDF</button><div id="cpl"></div><label>Giorno *</label><input id="cg" type="date" value="'+v("giorno")+'">'+
   '<label>Fino al giorno (vuoto = un solo giorno)</label><input id="cf" type="date" value="'+v("fine")+'">'+
   '<label>Città</label><input id="cc" value="'+v("citta")+'">'+
   '<label>Indirizzo</label><input id="ci" value="'+v("indirizzo")+'">'+
@@ -461,7 +494,7 @@ function cmsevV(m){if(!S.cms){S.view="login";return loginV(m)}$("#ttl").textCont
   '<label>Mostra in evidenza</label><select id="cv"><option value="1"'+(b.evidenza==="0"?"":" selected")+'>Sì</option><option value="0"'+(b.evidenza==="0"?" selected":"")+'>No</option></select>'+
   '<div class="mut" style="margin-bottom:8px">Lingua: italiano. Le traduzioni in inglese e portoghese si possono aggiungere dopo.</div>'+
   '<button class="btn" onclick="cmsInvConf()">Invia al sito…</button><button class="btn s" onclick="cmsCheck()">Controlla bozza</button><button class="btn s" onclick="cmsSave()">Salva bozza</button><button class="btn d" onclick="cmsClear()">Svuota</button><div id="cres"></div></div>';
-  cmsImgShow();const ca=$("#ca"),cn=$("#cn"),up=()=>{cn.textContent="· "+(120-ca.value.length)+" rimasti"};ca.oninput=up;up()}
+  cmsImgShow();cmsPdfShow();const ca=$("#ca"),cn=$("#cn"),up=()=>{cn.textContent="· "+(120-ca.value.length)+" rimasti"};ca.oninput=up;up()}
 function cmsImgShow(){const d=$("#cimp");if(!d)return;d.innerHTML=CMS_IMG?'<img src="'+CMS_IMG+'" alt="Anteprima" style="max-width:100%;max-height:200px;border-radius:12px;display:block;margin:0 0 8px"><button class="btn s" onclick="CMS_IMG=\'\';$(\'#cim\').value=\'\';cmsImgShow()">Togli immagine</button>':''}
 function cmsImg(inp){const f=inp.files&&inp.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast("Scegli un'immagine");inp.value="";return}
   const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const M=1280,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);CMS_IMG=c.toDataURL("image/jpeg",.82);URL.revokeObjectURL(u);cmsImgShow()};im.onerror=()=>{URL.revokeObjectURL(u);toast("Immagine non leggibile")};im.src=u}

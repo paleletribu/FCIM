@@ -158,6 +158,59 @@ class MainActivity : ComponentActivity() {
             }.start()
         }
 
+        // Carica un'immagine (img) o un PDF (pdf) su un evento: il file arriva in base64
+        @JavascriptInterface
+        fun cmsUp(tag: String, kind: String, id: String, nomeFile: String, titolo: String, b64: String) {
+            Thread {
+                try {
+                    val img = kind == "img"
+                    if (!Regex("^[0-9]{1,9}$").matches(id) || (!img && kind != "pdf")) { cmsRis(tag, false, "Richiesta non valida"); return@Thread }
+                    val rel = "assets/js/uploader/php/index.php?cartella=" + (if (img) "sw_images/eventi/" else "sw_files/eventi/")
+                    var nome = nomeFile.replace(Regex("[^A-Za-z0-9._-]"), "_").take(80)
+                    if (nome.isBlank()) nome = if (img) "foto.jpg" else "allegato.pdf"
+                    val dati = android.util.Base64.decode(b64, android.util.Base64.DEFAULT)
+                    if (dati.size > 12 * 1024 * 1024) { cmsRis(tag, false, "File troppo grande (massimo 12 MB)"); return@Thread }
+                    val conf = "----OpereBoundary" + System.currentTimeMillis()
+                    val out = java.io.ByteArrayOutputStream()
+                    fun testo(n: String, v: String) {
+                        out.write(("--" + conf + "\r\nContent-Disposition: form-data; name=\"" + n + "\"\r\n\r\n").toByteArray(Charsets.UTF_8))
+                        out.write(v.toByteArray(Charsets.UTF_8)); out.write("\r\n".toByteArray())
+                    }
+                    if (img) { testo("idElemento_filesImage", id); testo("typeImage", "eventi") }
+                    else { testo("nome_files", titolo); testo("linguaFile", "it"); testo("idElemento_files", id); testo("type", "eventi"); testo("tipoUpload", "2") }
+                    out.write(("--" + conf + "\r\nContent-Disposition: form-data; name=\"" + (if (img) "filesImage[]" else "files[]") + "\"; filename=\"" + nome + "\"\r\nContent-Type: " + (if (img) "image/jpeg" else "application/pdf") + "\r\n\r\n").toByteArray(Charsets.UTF_8))
+                    out.write(dati); out.write("\r\n".toByteArray())
+                    out.write(("--" + conf + "--\r\n").toByteArray())
+                    val c = URL(CMS + rel).openConnection() as HttpURLConnection
+                    c.connectTimeout = 20000; c.readTimeout = 90000; c.instanceFollowRedirects = false
+                    c.setRequestProperty("User-Agent", "Mozilla/5.0 (Android) Opere")
+                    c.setRequestProperty("Cookie", cmsCookie.entries.joinToString("; ") { it.key + "=" + it.value })
+                    c.requestMethod = "POST"; c.doOutput = true
+                    c.setFixedLengthStreamingMode(out.size())
+                    c.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + conf)
+                    c.outputStream.use { it.write(out.toByteArray()) }
+                    val codice = c.responseCode
+                    val corpo = if (codice < 400) c.inputStream.bufferedReader().readText() else ""
+                    c.disconnect()
+                    cmsRis(tag, codice < 400, if (codice < 400) corpo else "Il sito ha risposto con errore " + codice)
+                } catch (e: Exception) { cmsRis(tag, false, "Non riesco a caricare il file (" + (e.message ?: e.javaClass.simpleName) + ")") }
+            }.start()
+        }
+
+        // Chiamate del modulo eventi per immagini e allegati (solo indirizzi consentiti)
+        @JavascriptInterface
+        fun cmsAjax(tag: String, rel: String, coppieJson: String) {
+            Thread {
+                try {
+                    if (!Regex("^moduli/036eventi/ajax/(resize_and_crop|_getImages|_getFiles|_deleteFiles|_deleteImages)\\.php$").matches(rel)) { cmsRis(tag, false, "Indirizzo non valido"); return@Thread }
+                    val arr = org.json.JSONArray(coppieJson)
+                    val corpo = (0 until arr.length()).joinToString("&") { val kv = arr.getJSONArray(it); java.net.URLEncoder.encode(kv.getString(0), "UTF-8") + "=" + java.net.URLEncoder.encode(kv.getString(1), "UTF-8") }
+                    val (c, p) = cmsRichiesta(CMS + rel, corpo)
+                    cmsRis(tag, c < 400, if (c < 400) p else "Il sito ha risposto con errore " + c)
+                } catch (e: Exception) { cmsRis(tag, false, "Non riesco a collegarmi al sito") }
+            }.start()
+        }
+
         // Elimina un evento (solo se l'app ha già chiesto conferma) e rilegge l'elenco
         @JavascriptInterface
         fun cmsElimina(id: String) {
