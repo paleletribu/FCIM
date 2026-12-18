@@ -241,7 +241,7 @@ class MainActivity : ComponentActivity() {
             runOnUiThread {
                 val sp = getSharedPreferences("cms", MODE_PRIVATE)
                 if (sp.getString("blob", null) == null) { cmsEsito(false, "Nessun accesso ricordato"); return@runOnUiThread }
-                cmsChiediSblocco({
+                try { cmsChiediSblocco({
                     Thread {
                         var ok = false
                         var msg = ""
@@ -255,6 +255,9 @@ class MainActivity : ComponentActivity() {
                         cmsEsito(ok, msg)
                     }.start()
                 }, { m -> cmsEsito(false, m) })
+                } catch (e: Throwable) {
+                    cmsEsito(false, "Non riesco a chiedere impronta o PIN (" + (e.message ?: e.javaClass.simpleName) + "): accedi con utente e password")
+                }
             }
         }
 
