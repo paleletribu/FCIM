@@ -129,7 +129,7 @@ details.item.fi summary{align-items:flex-start}
 </style></head><body>
 <header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo" id="hlogo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="tm" title="Tema" aria-label="Tema">◐</button><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 42</footer>
+<footer>CxAdGeM_Fp · Mk 43</footer>
 <nav class="bottomnav hidden" id="bnav">
  <button data-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>Avvisi<span class="dot"></span></button>
  <button data-tab="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventi<span class="dot"></span></button>
@@ -217,9 +217,9 @@ function render(){
   ({home:home,choose:chooseV,form:formV,login:loginV,cmsev:cmsevV,cmsli:cmsliV,cmsed:cmsedV,manage:manageV,salvati:salvatiV})[S.view](m)}
 function chooseV(m){$("#ttl").textContent="Opere FCIM";
   m.innerHTML='<div class="hello"><div class="kick">Benvenuto</div><h2>Qual è la<br>tua opera?</h2><p>Sceglila una volta: vedrai i suoi avvisi, gli eventi e le preghiere, più quelli generali della Famiglia.</p></div><div class="grid">'+
-  S.opere.map(o=>'<button class="opera" onclick="pick(\''+esc(o.id)+'\')">'+((typeof OPLOGO!=="undefined"&&OPLOGO[o.id])?'<span class="ava logo"><img src="'+OPLOGO[o.id]+'" alt="Logo '+esc(opShort(o.nome))+'"></span>':'<span class="ava" style="background:'+(OPCOL[o.id]||"#17524b")+'">'+esc(opInit(o.nome))+'</span>')+'<span><b>'+esc(opShort(o.nome))+'</b><span class="sub">Opera FCIM <i>›</i></span></span></button>').join("")+
-  '<button class="opera wide" onclick="pick(\'*\')">'+((typeof OPLOGO!=="undefined"&&OPLOGO.generale)?'<span class="ava logo"><img src="'+OPLOGO.generale+'" alt="Logo Famiglia del Cuore Immacolato di Maria"></span>':'<span class="ava">✦</span>')+'<span><b>Tutte le opere</b><span class="sub">Avvisi generali della Famiglia <i>›</i></span></span></button></div>'+
-  '<button class="qcard lib" style="margin-top:14px;width:100%" onclick="libOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><b>Libretto di preghiera</b><span>Francesco e Giacinta, pregate con me</span></button>'}
+  '<button class="opera" onclick="pick(\'*\')">'+((typeof OPLOGO!=="undefined"&&OPLOGO.generale)?'<span class="ava logo"><img src="'+OPLOGO.generale+'" alt="Logo Famiglia del Cuore Immacolato di Maria"></span>':'<span class="ava" style="background:#17524b">✦</span>')+'<span><b>Tutte le opere</b><span class="sub">Avvisi generali <i>›</i></span></span></button>'+
+  '<button class="opera" onclick="libOpen()"><span class="ava" style="height:40px;background:linear-gradient(135deg,#e8a04c,#d06a2d)"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff7ea" stroke-width="1.6"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><span><b>Libretto</b><span class="sub">Preghiere <i>›</i></span></span></button>'+
+  S.opere.map(o=>'<button class="opera" onclick="pick(\''+esc(o.id)+'\')">'+((typeof OPLOGO!=="undefined"&&OPLOGO[o.id])?'<span class="ava logo"><img src="'+OPLOGO[o.id]+'" alt="Logo '+esc(opShort(o.nome))+'"></span>':'<span class="ava" style="background:'+(OPCOL[o.id]||"#17524b")+'">'+esc(opInit(o.nome))+'</span>')+'<span><b>'+esc(opShort(o.nome))+'</b><span class="sub">Opera FCIM <i>›</i></span></span></button>').join("")+'</div>'}
 function pick(id){S.cur=id;LS.s("myop",id);S.view="home";render()}
 function openLib(){S.view="home";libOpen()}
 function items(list,kind,full){if(!list.length)return'<div class="empty">Niente da mostrare</div>';
