@@ -135,7 +135,7 @@ details.item.fi summary{align-items:flex-start}
 </style></head><body>
 <header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo" id="hlogo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="tm" title="Tema" aria-label="Tema">◐</button><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 46</footer>
+<footer>CxAdGeM_Fp · Mk 47</footer>
 <nav class="bottomnav hidden" id="bnav">
  <button data-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>Avvisi<span class="dot"></span></button>
  <button data-tab="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventi<span class="dot"></span></button>
@@ -216,14 +216,14 @@ const CONTATTI={
  birgi:{nome:"Opera Birgi",tel:[["+39 0923 966873","+390923966873"]],email:"info@operabirgi.it",wa:"https://wa.me/393280861933",waN:"+39 328 0861933",ig:"https://instagram.com/operabirgi",fb:"https://facebook.com/operasantuariobirgi",yt:"https://youtube.com/channel/UCrinoKWiV-x3YXPyzNjgl5w"},
  montignoso:{nome:"Opera Montignoso",tel:[["+39 0571 678081","+390571678081"],["+39 339 5264190","+393395264190"]],email:"info@operamontignoso.it",ig:"https://instagram.com/santuario_montignoso",fb:"https://facebook.com/Santuario-di-Montignoso-Gambassi-Terme-572090932940622",yt:"https://youtube.com/channel/UCHxSmDWyLjWLuKQwBOktMpA"},
  villatroili:{nome:"Opera Villa Troili",tel:[["+39 06 66418984","+390666418984"],["+39 391 3308076","+393913308076"]],email:"info@operavillatroili.it",fb:"https://facebook.com/SacraFamigliaVillaTroili",yt:"https://youtube.com/channel/UC3PPLL76wc-beub0d6eoW-w"},
- ostuni:{nome:"Opera Ostuni",tel:[["0831 303991","+390831303991"],["327 6638196","+393276638196"]],email:"info@operaostuni.it",ig:"https://instagram.com/fatimaostuni",fb:"https://facebook.com/fatima.ostuni.1",yt:"https://youtube.com/channel/UC3cgWm3cvt5dJ7gkI5Xx40Q"},
+ ostuni:{nome:"Opera Ostuni",tel:[["+39 0831 303991","+390831303991"],["+39 327 6638196","+393276638196"]],email:"info@operaostuni.it",ig:"https://instagram.com/fatimaostuni",fb:"https://facebook.com/fatima.ostuni.1",yt:"https://youtube.com/channel/UC3cgWm3cvt5dJ7gkI5Xx40Q"},
  forli:{nome:"Opera Forlì",tel:[["+39 0543 815116","+390543815116"]],email:"info@operaforli.it",ig:"https://instagram.com/operaforli",fb:"https://facebook.com/Opera-Forlì-1929947647274238",yt:"https://youtube.com/@ICMS_Forli"},
  fatima:{nome:"Opera Fatima",tel:[["+351 249533531","+351249533531"]],email:"info@operafatima.pt",ig:"https://instagram.com/operadefatima",fb:"https://facebook.com/Opera-Fátima-Família-do-Coração-Imaculado-de-Maria-100810321450638",yt:"https://youtube.com/channel/UCU8S188QIjyYyEoD55jjOrw"},
  aracaju:{nome:"Opera Aracaju",tel:[["+55 79 998156163","+5579998156163"]],email:"icmsaracaju@servi-icms.it",ig:"https://instagram.com/obraaracaju",fb:"https://facebook.com/fcimdobrasil",yt:"https://youtube.com/channel/UC6ybt1ZoRp6p1QHHFWrvIxA"}
 };
 function contattiH(id){const c=CONTATTI[id];if(!c)return"";
  const row=(href,col,ic,t,sub,ext)=>'<a class="crow" href="'+esc(href)+'"'+(ext?' target="_blank" rel="noopener"':"")+'><span class="ci" style="background:'+col+'">'+ic+'</span><span><b>'+esc(t)+'</b><span class="sub">'+esc(sub)+'</span></span><span class="chev">›</span></a>';
- let h='<div class="card contatti"><h3>Contattaci</h3><div class="mut">'+esc(c.nome)+'</div>';
+ let h='<div class="card contatti" id="contatti"><h3>Contattaci</h3><div class="mut">'+esc(c.nome)+'</div>';
  (c.tel||[]).forEach(t=>{h+=row("tel:"+t[1],"#17524b","☎","Chiama",t[0])});
  if(c.wa)h+=row(c.wa,"#25a35a","W","WhatsApp",c.waN||"",1);
  if(c.email)h+=row("mailto:"+c.email,"#b85c22","@","Email",c.email);
@@ -304,7 +304,7 @@ function home(m){const all=S.cur==="*",o=opById(S.cur);$("#ttl").textContent=all
    const hsrc=opLogo(all?"generale":(o?o.id:""));h+='<div class="hero'+(hsrc?" has-ava":"")+'">'+(hsrc?'<span class="hero-ava" onclick="go(\'choose\')" style="cursor:pointer"><img src="'+hsrc+'" alt="Logo '+esc(all?"Famiglia del Cuore Immacolato di Maria":opShort(o?o.nome:""))+'"></span>':"")+'<div class="kick">La tua opera</div><h2 onclick="go(\'choose\')" style="cursor:pointer">'+esc(all?"Tutte le opere":opShort(o?o.nome:""))+'</h2><p>Avvisi, appuntamenti e preghiere, sempre a portata di mano.</p><div class="row"><button class="pill" onclick="S.tab=\'eventi\';render();window.scrollTo(0,0)">Prossimi eventi</button>'+
     (o&&safeUrl(o.sito)?'<a class="pill ghost" href="'+esc(o.sito)+'" target="_blank" rel="noopener">Sito dell\'opera</a>':'')+
     (o&&o.mail?'<a class="pill ghost" href="mailto:'+esc(o.mail)+'">Scrivi</a>':'')+
-    '<button class="pill ghost" onclick="go(\'choose\')">Cambia opera</button></div></div>';
+    '<button class="pill ghost" onclick="var c=document.getElementById(\'contatti\');c&&c.scrollIntoView({behavior:\'smooth\'})">Contatti</button><button class="pill ghost" onclick="go(\'choose\')">Cambia opera</button></div></div>';
    h+='<div class="quick"><button class="qcard lib" onclick="libOpen()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><b>Libretto di preghiera</b><span>Francesco e Giacinta, pregate con me</span></button>'+
     '<button class="qcard" onclick="S.tab=\'preghiere\';render();window.scrollTo(0,0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--deep)"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21Z"/></svg><b>Le mie preghiere</b><span>Salvate su questo telefono</span></button></div>';
    h+='<a class="qcard" style="margin-top:12px" href="https://fcim.it" target="_blank" rel="noopener"><b>Sito della Famiglia</b><span>fcim.it</span></a>';
