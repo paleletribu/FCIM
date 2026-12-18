@@ -129,7 +129,7 @@ details.item.fi summary{align-items:flex-start}
 </style></head><body>
 <header><button id="bk" style="display:none" aria-label="Indietro">‹</button><div class="logo" id="hlogo">F</div><div class="tt"><h1 id="ttl">Opere FCIM</h1><span id="sub">Famiglia del Cuore Immacolato di Maria</span></div><button id="tm" title="Tema" aria-label="Tema">◐</button><button id="upd" title="Aggiorna" aria-label="Aggiorna">↻</button><button id="acc">Accedi</button></header>
 <main id="m"></main>
-<footer>CxAdGeM_Fp · Mk 40</footer>
+<footer>CxAdGeM_Fp · Mk 41</footer>
 <nav class="bottomnav hidden" id="bnav">
  <button data-tab="avvisi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>Avvisi<span class="dot"></span></button>
  <button data-tab="eventi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Eventi<span class="dot"></span></button>
@@ -314,12 +314,18 @@ const CMS_CARD='<div class="card"><b>Accedi per gestire avvisi ed eventi</b><div
 const NAT=()=>!!(window.OpereNative&&window.OpereNative.cmsLogin);
 function loginV(m){$("#ttl").textContent="Accesso";
   const opc='<div class="card"><b>Opera in uso: '+esc((opById(S.cur)||{}).nome||"nessuna")+'</b><br><button class="btn s" onclick="go(\'choose\')">Cambia opera</button></div>';
-  if(S.cms){m.innerHTML='<div class="card"><b>Sei dentro l’area di gestione</b><div class="mut" style="margin:4px 0 10px">Da qui prepari gli eventi. L’accesso dura finché l’app resta aperta.</div><button class="btn" onclick="go(\'cmsev\')">Nuovo evento</button><button class="btn s" onclick="go(\'cmsli\');cmsCarica()">Eventi sul sito (modifica/elimina)</button><button class="btn s" onclick="cmsOut()">Esci</button></div>'+opc;return}
+  if(S.cms){m.innerHTML='<div class="card"><b>Sei dentro l’area di gestione</b><div class="mut" style="margin:4px 0 10px">Da qui prepari gli eventi. Esci cancella anche l’accesso ricordato.</div><button class="btn" onclick="go(\'cmsev\')">Nuovo evento</button><button class="btn s" onclick="go(\'cmsli\');cmsCarica()">Eventi sul sito (modifica/elimina)</button><button class="btn s" onclick="cmsOut()">Esci</button></div>'+opc;return}
   if(!NAT()){m.innerHTML='<div class="card"><b>Gestione eventi</b><div class="mut" style="margin:4px 0 10px">Per creare eventi serve l’app Android: qui l’accesso non è disponibile. Dal telefono Android scarica l’app e premi ↻ Aggiorna.</div></div>'+CMS_CARD+opc;return}
-  m.innerHTML='<div class="card"><b>Accedi per gestire gli eventi</b><div class="mut" style="margin:4px 0 8px">Usa utente e password dell’area di gestione di fcim.it. Non vengono salvati: vanno solo al sito.</div><label>Utente</label><input id="cu" autocomplete="username" autocapitalize="off" spellcheck="false"><label>Password</label><input id="cw" type="password" autocomplete="current-password"><button class="btn" id="cb" onclick="cmsIn()">Entra</button></div>'+opc}
+  let sv="";try{sv=window.OpereNative.cmsSalvato()||""}catch(e){}
+  const sx=sv?'<div class="card"><b>Accesso ricordato: '+esc(sv)+'</b><div class="mut" style="margin:4px 0 8px">Entri con l’impronta o il PIN del telefono.</div><button class="btn" id="cs" onclick="cmsInSalvato()">Entra con impronta o PIN</button></div>':'';
+  m.innerHTML=sx+'<div class="card"><b>'+(sv?'Oppure accedi con altri dati':'Accedi per gestire gli eventi')+'</b><div class="mut" style="margin:4px 0 8px">Usa utente e password dell’area di gestione di fcim.it: vanno solo al sito.</div><label>Utente</label><input id="cu" autocomplete="username" autocapitalize="off" spellcheck="false"><label>Password</label><input id="cw" type="password" autocomplete="current-password"><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="cr" type="checkbox" checked style="width:auto"> Ricordami su questo telefono (si rientra con impronta o PIN)</label><button class="btn" id="cb" onclick="cmsIn()">Entra</button></div>'+opc;
+  if(sv&&!window.__cmsAuto){window.__cmsAuto=1;setTimeout(()=>{if(S.view==="login"&&!S.cms)cmsInSalvato()},350)}}
 function cmsIn(){const u=$("#cu").value.trim(),w=$("#cw").value;if(!u||!w)return toast("Scrivi utente e password");const b=$("#cb");b.disabled=true;b.textContent="Entro…";
   window.cmsEsito=(ok,msg)=>{const f=$("#cw");if(f)f.value="";if(ok){S.cms=true;toast("Sei dentro");render()}else{const bb=$("#cb");if(bb){bb.disabled=false;bb.textContent="Entra"}toast(msg||"Accesso non riuscito")}};
-  try{window.OpereNative.cmsLogin(u,w)}catch(e){window.cmsEsito(false,"Accesso non disponibile")}}
+  const r=!!($("#cr")&&$("#cr").checked);try{if(window.OpereNative.cmsLoginR)window.OpereNative.cmsLoginR(u,w,r);else window.OpereNative.cmsLogin(u,w)}catch(e){window.cmsEsito(false,"Accesso non disponibile")}}
+function cmsInSalvato(){const b=$("#cs");if(b){b.disabled=true;b.textContent="Aspetto la conferma…"}
+  window.cmsEsito=(ok,msg)=>{if(ok){S.cms=true;toast("Sei dentro");render()}else{const bb=$("#cs");if(bb){bb.disabled=false;bb.textContent="Entra con impronta o PIN"}if(msg)toast(msg);if(/non valgono|Nessun accesso/.test(msg||""))render()}};
+  try{window.OpereNative.cmsEntraSalvato()}catch(e){window.cmsEsito(false,"Accesso non disponibile")}}
 function cmsOut(){try{window.OpereNative&&window.OpereNative.cmsEsci&&window.OpereNative.cmsEsci()}catch(e){}S.cms=false;CMS_IMG="";render()}
 /* Immagini e PDF sul sito */
 let CMS_PDF=[],CMS_MD={img:[],files:[],conf:"",loading:true,busy:false};

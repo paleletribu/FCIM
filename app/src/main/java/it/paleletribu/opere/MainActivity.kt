@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
 
         // Esce dal sito e dimentica la sessione
         @JavascriptInterface
-        fun cmsEsci() { cmsCookie.clear() }
+        fun cmsEsci() { cmsCookie.clear(); cmsDimentica() }
 
         // Elenco eventi del sito: restituisce la pagina HTML, la legge l'app
         @JavascriptInterface
@@ -211,6 +211,53 @@ class MainActivity : ComponentActivity() {
             }.start()
         }
 
+        // Nome utente ricordato su questo telefono ("" se non c'è)
+        @JavascriptInterface
+        fun cmsSalvato(): String = getSharedPreferences("cms", MODE_PRIVATE).getString("utente", "") ?: ""
+
+        // Come cmsLogin, ma con la scelta di ricordare l'accesso (cifrato nel Keystore di Android)
+        @JavascriptInterface
+        fun cmsLoginR(utente: String, password: String, ricorda: Boolean) {
+            Thread {
+                var ok = false
+                var msg = ""
+                try {
+                    ok = cmsAccedi(utente, password)
+                    if (!ok) msg = "Utente o password non corretti"
+                    else if (ricorda) {
+                        if (cmsBloccoOk()) cmsMemorizza(utente, password)
+                        else { msg = "Accesso riuscito, ma per ricordarlo serve un blocco schermo (PIN, impronta o sequenza)" }
+                    }
+                } catch (e: Exception) {
+                    msg = "Non riesco a collegarmi al sito (" + (e.message ?: e.javaClass.simpleName) + ")"
+                }
+                cmsEsito(ok, msg)
+            }.start()
+        }
+
+        // Chiede impronta o PIN del telefono e poi entra con l'accesso ricordato
+        @JavascriptInterface
+        fun cmsEntraSalvato() {
+            runOnUiThread {
+                val sp = getSharedPreferences("cms", MODE_PRIVATE)
+                if (sp.getString("blob", null) == null) { cmsEsito(false, "Nessun accesso ricordato"); return@runOnUiThread }
+                cmsChiediSblocco({
+                    Thread {
+                        var ok = false
+                        var msg = ""
+                        try {
+                            val (u, w) = cmsLeggi()
+                            ok = cmsAccedi(u, w)
+                            if (!ok) { cmsDimentica(); msg = "Utente o password non valgono più: accedi di nuovo" }
+                        } catch (e: Exception) {
+                            msg = "Non riesco a entrare (" + (e.message ?: e.javaClass.simpleName) + ")"
+                        }
+                        cmsEsito(ok, msg)
+                    }.start()
+                }, { m -> cmsEsito(false, m) })
+            }
+        }
+
         // Elimina un evento (solo se l'app ha già chiesto conferma) e rilegge l'elenco
         @JavascriptInterface
         fun cmsElimina(id: String) {
@@ -247,6 +294,70 @@ class MainActivity : ComponentActivity() {
         } catch (e: Exception) {
             cmsRis(tipo, false, "Non riesco a collegarmi al sito")
         }
+    }
+
+    // ---- Accesso ricordato: cifrato con una chiave del Keystore, letto solo dopo impronta/PIN ----
+    private fun cmsBloccoOk(): Boolean {
+        val km = getSystemService(android.app.KeyguardManager::class.java)
+        return km != null && km.isDeviceSecure
+    }
+
+    private fun cmsChiave(): javax.crypto.SecretKey {
+        val ks = java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (ks.getKey("opere_cms", null) as? javax.crypto.SecretKey)?.let { return it }
+        val g = javax.crypto.KeyGenerator.getInstance(android.security.keystore.KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
+        g.init(android.security.keystore.KeyGenParameterSpec.Builder("opere_cms",
+            android.security.keystore.KeyProperties.PURPOSE_ENCRYPT or android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
+            .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setKeySize(256).build())
+        return g.generateKey()
+    }
+
+    private fun cmsMemorizza(utente: String, password: String) {
+        val c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+        c.init(javax.crypto.Cipher.ENCRYPT_MODE, cmsChiave())
+        val dati = org.json.JSONObject().put("u", utente).put("w", password).toString().toByteArray(Charsets.UTF_8)
+        val ct = c.doFinal(dati)
+        val b = { x: ByteArray -> android.util.Base64.encodeToString(x, android.util.Base64.NO_WRAP) }
+        getSharedPreferences("cms", MODE_PRIVATE).edit().putString("blob", b(c.iv) + ":" + b(ct)).putString("utente", utente).apply()
+    }
+
+    private fun cmsLeggi(): Pair<String, String> {
+        val s = getSharedPreferences("cms", MODE_PRIVATE).getString("blob", null) ?: throw Exception("nessun accesso salvato")
+        val p = s.split(":")
+        val iv = android.util.Base64.decode(p[0], android.util.Base64.NO_WRAP)
+        val ct = android.util.Base64.decode(p[1], android.util.Base64.NO_WRAP)
+        val c = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+        c.init(javax.crypto.Cipher.DECRYPT_MODE, cmsChiave(), javax.crypto.spec.GCMParameterSpec(128, iv))
+        val j = org.json.JSONObject(String(c.doFinal(ct), Charsets.UTF_8))
+        return Pair(j.getString("u"), j.getString("w"))
+    }
+
+    private fun cmsDimentica() {
+        getSharedPreferences("cms", MODE_PRIVATE).edit().clear().apply()
+        try { java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry("opere_cms") } catch (e: Exception) {}
+    }
+
+    // Schermata di Android per impronta o PIN; chiama ok() solo se confermata
+    private fun cmsChiediSblocco(ok: () -> Unit, ko: (String) -> Unit) {
+        if (!cmsBloccoOk()) { ko("Sul telefono non c’è un blocco schermo: l’accesso ricordato non si può usare"); return }
+        val b = android.hardware.biometrics.BiometricPrompt.Builder(this)
+            .setTitle("Accesso al CMS")
+            .setSubtitle("Conferma con impronta o PIN del telefono")
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            b.setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+        } else if (android.os.Build.VERSION.SDK_INT >= 29) {
+            @Suppress("DEPRECATION") b.setDeviceCredentialAllowed(true)
+        } else {
+            b.setNegativeButton("Annulla", mainExecutor) { _, _ -> ko("Accesso annullato") }
+        }
+        b.build().authenticate(android.os.CancellationSignal(), mainExecutor,
+            object : android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(r: android.hardware.biometrics.BiometricPrompt.AuthenticationResult?) { ok() }
+                override fun onAuthenticationError(code: Int, msg: CharSequence?) { ko("Accesso annullato") }
+            })
     }
 
     private fun cmsEsito(ok: Boolean, msg: String) {
