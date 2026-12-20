@@ -1,5 +1,5 @@
 {
-"aggiornato": "2026-12-19T21:41Z",
+"aggiornato": "2026-12-20T00:54Z",
 "items": [
 {
 "site": "aracaju",
@@ -675,6 +675,21 @@
 {
 "site": "fcim",
 "kind": "avvisi",
+"id": 4112,
+"titolo": "V giorno della NOVENA DI NATALE",
+"sub": "Il Natale con gli occhi del presepe: il Re Erode",
+"url": "https://fcim.it/sussidi-e-riflessioni/v-giorno-della-novena-di-natale-4112",
+"img": "https://www.fcim.it/cms/sw_images/news/NOVENANATALE6540.jpg",
+"testo": "Il Natale con gli occhi del presepe: il Re Erode",
+"corpo": "di P. Abram Simpatia icms\nNel secondo capitolo del Vangelo di S. Matteo, conosciamo la figura del Re Erode. Senza scendere nei particolari, andiamo a conoscere la sua reazione di fronte alla nascita del Salvatore. Il testo dice che Erode rimane turbato alla notizia che i Magi cercano il Re che è nato. Evidentemente il suo turbamento viene dal timore che un altro prenda il suo posto di Re. La bramosia di potere e di possesso, la paura di perdere il controllo sulle cose che gli danno sicurezza, gli fanno prendere scelte scellerate.\nAssicuratosi dai Sommi sacerdoti della fondatezza della notizia: « E tu, Betlemme, terra di Giuda, non sei davvero il più piccolo capoluogo di Giuda: da te uscirà infatti un capo che pascerà il mio popolo, Israele », mette in atto il primo gesto di una serie che lo porterà a compiere una strage. Quindi chiama segretamente i Magi (si rende colpevole anche verso il popolo), perché lo ragguaglino sul luogo dove è nato il nuovo Re, così che anche lui possa andare ad adorarlo. I Magi, però, avvertiti in sogno di non tornare a riferire, passano da un’altra strada. Erode sentitosi ingannato dai Magi, mette in atto la scelleratezza più grande: ordina la strage di tutti i bambini di Betlemme fino ai due anni di età.\nUn uomo incentrato su se stesso, afferrato alle sue certezze terrene, vive nella paura che gli venga strappato il potere. Nonostante sia re, è un piccolo uomo, incapace di allargare lo sguardo su ciò che lo supera, negandosi la possibilità di conoscere la Salvezza. Impariamo da questo cattivo esempio a non chiuderci alle novità dello Spirito.\n.",
+"pub": "2026-12-20",
+"date": [],
+"luogo": "",
+"ora": ""
+},
+{
+"site": "fcim",
+"kind": "avvisi",
 "id": 4111,
 "titolo": "IV giorno della NOVENA DI NATALE",
 "sub": "Il Natale con gli occhi del presepe: i Re Magi",
@@ -941,6 +956,42 @@
 "date": [
 "2026-12-16",
 "2026-12-24"
+],
+"luogo": "",
+"ora": ""
+},
+{
+"site": "fcim",
+"kind": "eventi",
+"id": 403,
+"titolo": "Campismo de Natal RAPAZES (11-16 anos)",
+"sub": "27-30 Dezembro",
+"url": "https://www.operafatima.pt/eventi/campismo-de-natal-rapazes-12-17-anos-403",
+"img": "https://www.fcim.it/cms/sw_images/eventi/Campo1920x800px900x530px871.png",
+"testo": "27-30 Dezembro",
+"corpo": "Regione: Obra FCIM Fátima\nCitta: Fatima\nIndirizzo: rua da Salgueira Moita Redonda\nPara mais INFO e para confirmar a tua presença\nNúmero WHatsapp:\nPadre Luigi +351 249533531\n.",
+"pub": "",
+"date": [
+"2026-12-27",
+"2026-12-30"
+],
+"luogo": "",
+"ora": ""
+},
+{
+"site": "fcim",
+"kind": "eventi",
+"id": 402,
+"titolo": "Campismo de Natal para RAPARIGAS (13-17 anos)",
+"sub": "20-23 Dezembro",
+"url": "https://www.operafatima.pt/eventi/campismo-de-natal-para-raparigas-13-17-anos-402",
+"img": "https://www.fcim.it/cms/sw_images/eventi/Campo1920x800px900x530px1870.png",
+"testo": "20-23 Dezembro",
+"corpo": "Regione: Obra FCIM Fátima\nCitta: Fatima\nIndirizzo: rua da Salgueira Moita Redonda\nPara mais INFO e para confirmar a tua presença\nNúmeros WHatsapp:\nIrmã Benedetta: +351 917315722\nIrmã Paola: +351 964160144\nIrmã Faustina: +351 924363046\nInscrições até dia 10 de Dezembro!!!\n.",
+"pub": "",
+"date": [
+"2026-12-20",
+"2026-12-23"
 ],
 "luogo": "",
 "ora": ""
