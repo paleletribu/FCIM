@@ -1,5 +1,5 @@
 {
-"aggiornato": "2026-12-21T07:12Z",
+"aggiornato": "2026-12-21T17:13Z",
 "items": [
 {
 "site": "aracaju",
@@ -939,6 +939,21 @@
 "date": [],
 "luogo": "",
 "ora": ""
+},
+{
+"site": "fcim",
+"kind": "eventi",
+"id": 409,
+"titolo": "Horários das celebrações de Natal",
+"sub": "Natal 2026",
+"url": "https://www.operafatima.pt/eventi/horarios-das-celebraces-de-natal-409",
+"img": "https://www.fcim.it/cms/sw_images/eventi/IMG20261221WA0007882.jpg",
+"testo": "Natal 2026",
+"corpo": "Regione: Obra FCIM Fátima\nCitta: Fatima\nIndirizzo: rua da Salgueira Moita Redonda\n.",
+"pub": "",
+"date": [],
+"luogo": "",
+"ora": "s das celebrações de Natal"
 },
 {
 "site": "fcim",
