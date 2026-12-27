@@ -1,5 +1,5 @@
 {
-"aggiornato": "2026-12-27T12:05Z",
+"aggiornato": "2026-12-27T18:01Z",
 "items": [
 {
 "site": "aracaju",
@@ -1162,6 +1162,54 @@
 "2027-02-06",
 "2027-03-06",
 "2027-04-03"
+],
+"luogo": "",
+"ora": ""
+},
+{
+"site": "fcim",
+"kind": "eventi",
+"id": 257,
+"titolo": "PRIMEIRO SÁBADO",
+"sub": "\"TEM PENA DO CORAÇÃO DE TUA SS.MA MÃE QUE ESTÁ COBERTO DE ESPINHOS\"",
+"url": "https://www.operafatima.pt/eventi/primeiro-sbado-257",
+"img": "https://www.fcim.it/cms/sw_images/eventi/Designsemnome2849.png",
+"testo": "\"TEM PENA DO CORAÇÃO DE TUA SS.MA MÃE QUE ESTÁ COBERTO DE ESPINHOS\"",
+"corpo": "Regione: Fátima\nCitta: 2495-651 Fátima\nIndirizzo: Rua da Salgueira\nProvincia: Santarém\nDia: 02 Outubro 2027\nDia: 04 Setembro 2027\nDia: 06 Novembro 2027\nDia: 04 Dezembro 2027\nDia: 02 Janeiro 2027\nDia: 06 Fevereiro 2027\nDia: 06 Março 2027\nDia: 01 Maio 2027\nDia: 05 Junho 2027\n17.00 Adoração e Terço meditado\n18.00 Santa Missa\nA GRANDE PROMESSA DO CORAÇÃO DE MARIA\nDia 10-12-1925, apareceu-lhe a Ss. Virgem e, ao lado, suspenso em uma nuvem luminosa, um Menino.\nA Ss.ma Virgem, pondo-lhe no ombro a mão e mostrando, ao mesmo tempo, um coração que tinha na outra mão, cercado de espinhos.\nAo mesmo tempo, disse o Menino:\n- Tem pena do Coração de tua Ss. Mãe que está coberto de espinhos que os homens ingratos a todos os momentos Lhe cravam sem haver quem faça um acto de reparação para os tirar.\nEm seguida, disse a Ss. Virgem:\n- Olha, minha filha, o Meu Coração cercado de espinhos que os homens ingratos a todos os momentos Me cravam, com blasfémias e ingratidões. Tu, ao menos, vê de Me consolar e diz que todos aqueles que durante 5 meses, ao primeiro sábado, se confessarem, recebendo a Sagrada Comunhão, rezarem um Terço e Me fizerem 15 minutos de companhia, meditando nos 15 mistérios do Rosário, com o fim de Me desagravar, Eu prometo assistir-lhes, na hora da morte, com todas as graças necessárias para a salvação dessas almas.\n.",
+"pub": "",
+"date": [
+"2027-01-02",
+"2027-02-06",
+"2027-03-06",
+"2027-05-01",
+"2027-06-05",
+"2027-09-04",
+"2027-10-02",
+"2027-11-06",
+"2027-12-04"
+],
+"luogo": "",
+"ora": ""
+},
+{
+"site": "fcim",
+"kind": "eventi",
+"id": 245,
+"titolo": "Encontro para Filhos e Colaboradores do CIM",
+"sub": "Formação FCIM",
+"url": "https://www.operafatima.pt/eventi/encontro-de-colaboradores-245",
+"img": "https://www.fcim.it/cms/sw_images/eventi/EventoFORMAONewsletter3861.png",
+"testo": "Formação FCIM",
+"corpo": "Citta: Obra \"Nossa Senhora de Fátima\"\nIndirizzo: rua da Salgueira\nProvincia: Fátima\nDia: 08 Maio 2027\nDia: 06 Março 2027\nDia: 06 Fevereiro 2027\nDia: 02 Janeiro 2027\nDia: 05 Dezembro 2026\nDia: 07 Novembro 2026\nDia: 11 Outubro 2026\n.",
+"pub": "",
+"date": [
+"2026-10-11",
+"2026-11-07",
+"2026-12-05",
+"2027-01-02",
+"2027-02-06",
+"2027-03-06",
+"2027-05-08"
 ],
 "luogo": "",
 "ora": ""
